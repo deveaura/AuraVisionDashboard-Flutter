@@ -8,10 +8,6 @@ sealed class SplashState extends Equatable {
 
 final class SplashInitial extends SplashState {}
 
-final class NoInternetAccess extends SplashState {}
-
-final class InternetConnected extends SplashState {}
-
 final class NoServerConnection extends SplashState {}
 
 final class ServerConnected extends SplashState {
@@ -62,7 +58,3 @@ final class FormatError extends SplashState {
   @override
   List<Object> get props => [message, ...super.props];
 }
-
-final class DeviceLockFound extends SplashState {}
-
-final class DeviceLockNeeded extends SplashState {}

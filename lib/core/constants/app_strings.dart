@@ -3,14 +3,15 @@
 ///
 class AppStrings {
   // Login related strings
-  static const login = "login";
-  static const username = "username";
-  static const password = "password";
-  static const rememberMe = "rememberMe";
+  static const welcomeBack = "Welcome Back!";
+  static const login = "Login";
+  static const username = "Username";
+  static const password = "Password";
+  static const rememberMe = "Remember Me";
 
   // Home related strings
-  static const auraVision = "auraVision";
-  static const myAccount = "myAccount";
+  static const auraVision = "AuraVision";
+  static const myAccount = "My Account";
   static const records = "records";
   static const cameras = "cameras";
   static const violations = "violations";
@@ -131,7 +132,7 @@ class AppStrings {
   static const unauthorizedError = "unauthorizedError";
   static const somethingWentWrong = "somethingWentWrong";
   static const nothingToShow = "nothingToShow";
-  static const errorEmpty = "errorEmpty";
+  static const errorEmpty = "This field can't be left empty";
   static const securityRequired = "securityRequired";
   static const deviceLockRequired = "deviceLockRequired";
 }

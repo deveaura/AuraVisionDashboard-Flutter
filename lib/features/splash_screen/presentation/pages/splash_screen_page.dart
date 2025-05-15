@@ -18,30 +18,19 @@ class SplashScreenPage extends StatefulWidget {
 }
 
 class _SplashScreenPageState extends State<SplashScreenPage> {
+  late final SplashCubit cubit;
   @override
   void initState() {
     super.initState();
-    context.read<SplashCubit>().checkConnectivity();
+    cubit = context.read<SplashCubit>();
+    cubit.initialize();
   }
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<SplashCubit>();
     return BlocListener<SplashCubit, SplashState>(
       listener: (context, state) {
-        if (state is NoInternetAccess) {
-          ErrorDialog.show(
-            context,
-            description: AppStrings.networkError,
-            actionButtonText: AppStrings.retry,
-            onActionButtonPressed: () {
-              cubit.checkConnectivity();
-              context.pop();
-            },
-          );
-        } else if (state is InternetConnected) {
-          cubit.checkServerConnection();
-        } else if (state is NoServerConnection) {
+        if (state is NoServerConnection) {
           ErrorDialog.show(
             context,
             description: AppStrings.serverConnectionError,
@@ -80,18 +69,6 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
             },
           );
         } else if (state is AuthorizationGranted) {
-          cubit.checkIfDeviceLockIsConfigured();
-        } else if (state is DeviceLockNeeded) {
-          ErrorDialog.show(
-            context,
-            title: AppStrings.securityRequired,
-            description: AppStrings.deviceLockRequired,
-            actionButtonText: AppStrings.retry,
-            onActionButtonPressed: () {
-              cubit.checkIfDeviceLockIsConfigured();
-            },
-          );
-        } else if (state is DeviceLockFound) {
           context.goNamed(AppRoutes.home);
         }
       },

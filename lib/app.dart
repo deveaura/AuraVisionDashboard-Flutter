@@ -20,7 +20,7 @@ class App extends StatelessWidget {
         future: PreloadAssets.init(context),
         builder:
             (context, snapshot) => ScreenUtilInit(
-              designSize: const Size(852, 393),
+              designSize: const Size(1280, 720),
               fontSizeResolver: FontSizeResolvers.height,
               child: BlocBuilder<ThemeCubit, ThemeState>(
                 builder:

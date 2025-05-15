@@ -35,34 +35,46 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              40.verticalSpace,
-              Image.asset(
-                (Theme.of(context).brightness == Brightness.light)
-                    ? RasterAsset.appLogoLight
-                    : RasterAsset.appLogoDark,
-                height: 100.h,
-              ),
-              70.verticalSpace,
-              Text(
-                AppStrings.login,
-                textAlign: TextAlign.center,
-                style: AppStyles.f23w700.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
+        child: SizedBox(
+          width: double.infinity,
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                80.verticalSpace,
+                Image.asset(
+                  (Theme.of(context).brightness == Brightness.light)
+                      ? RasterAsset.appLogoLight
+                      : RasterAsset.appLogoDark,
+                  height: 100.h,
                 ),
-              ).tr(),
-              70.verticalSpace,
-              _buildFormBuilder(context),
-              18.verticalSpace,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [_buildRememberMeButton(context)],
-              ),
-              50.verticalSpace,
-              _loginButton(),
-            ],
+                70.verticalSpace,
+                Text(
+                  AppStrings.welcomeBack,
+                  textAlign: TextAlign.center,
+                  style: AppStyles.f23w700.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ).tr(),
+                30.verticalSpace,
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: 350.w),
+                  child: Column(
+                    children: [
+                      _buildFormBuilder(context),
+                      18.verticalSpace,
+                      Row(
+                        children: [
+                          10.horizontalSpace,
+                          _buildRememberMeButton(context),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                50.verticalSpace,
+                _loginButton(),
+              ],
+            ),
           ),
         ),
       ),
@@ -81,12 +93,6 @@ class _LoginPageState extends State<LoginPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            AppStrings.rememberMe,
-            style: AppStyles.f18w400.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ).tr(),
           BlocBuilder<LoginCubit, LoginState>(
             buildWhen:
                 (_, current) => current.status == LoginStatus.toggleRememberMe,
@@ -97,6 +103,12 @@ class _LoginPageState extends State<LoginPage> {
               );
             },
           ),
+          Text(
+            AppStrings.rememberMe,
+            style: AppStyles.f18w400.copyWith(
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+          ).tr(),
         ],
       ),
     );
@@ -111,7 +123,7 @@ class _LoginPageState extends State<LoginPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _usernameField(context),
-            40.verticalSpace,
+            20.verticalSpace,
             _passwordField(context),
           ],
         ),
@@ -159,7 +171,7 @@ class _LoginPageState extends State<LoginPage> {
       builder: (context, state) {
         return CustomMaterialButton(
           onPressed: () async => await _loginPressed(),
-          height: 52,
+          height: 62,
           padding: EdgeInsets.symmetric(horizontal: 70.sp),
           borderRadius: 20.r,
           fillColor: Theme.of(context).colorScheme.onSurface,
