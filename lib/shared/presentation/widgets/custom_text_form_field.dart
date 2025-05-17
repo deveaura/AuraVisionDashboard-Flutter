@@ -28,6 +28,7 @@ class CustomTextFormField extends StatefulWidget {
   final void Function(String? value)? onSubmitted;
   final void Function(String? value)? onChanged;
   final List<TextInputFormatter>? inputFormatters;
+  final TextInputAction? textInputAction;
   const CustomTextFormField({
     super.key,
     required this.label,
@@ -47,6 +48,7 @@ class CustomTextFormField extends StatefulWidget {
     this.onSubmitted,
     this.onChanged,
     this.inputFormatters,
+    this.textInputAction,
   });
 
   @override
@@ -76,6 +78,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         onTapOutside: widget.onTapOutside,
         onSubmitted: widget.onSubmitted,
         onChanged: widget.onChanged,
+        textInputAction: widget.textInputAction,
         magnifierConfiguration: TextMagnifierConfiguration.disabled,
         decoration:
             widget.inputDecoration ??

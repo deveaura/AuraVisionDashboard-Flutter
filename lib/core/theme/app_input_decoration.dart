@@ -6,7 +6,10 @@ import 'app_styles.dart';
 class AppInputDecoration extends InputDecoration {
   AppInputDecoration(BuildContext context)
     : super(
-        contentPadding: EdgeInsets.symmetric(horizontal: 5.sp, vertical: 17.sp),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: 10.sp,
+          vertical: 17.sp,
+        ),
         hintStyle: AppStyles.f18w400.copyWith(
           color: Theme.of(context).colorScheme.onPrimaryContainer,
         ),

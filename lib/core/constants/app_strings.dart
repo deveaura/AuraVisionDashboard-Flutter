@@ -4,6 +4,22 @@
 class AppStrings {
   static const submit = "Submit";
 
+  // Forgot password
+  static const usernameNotFound = "We couldn't find this username";
+  static const passwordResetSuccess = "Password was reset successfully";
+  static const next = "Next";
+  static const newPassword = "New Password";
+  static const passwordNotMatch = "Password does not match";
+  static const passwordMinLengthError =
+      "Password must be at least 8 characters.";
+  static const passwordUpperCaseError = "Add at least one uppercase letter.";
+  static const passwordLowerCaseError = "Add at least one lowercase letter.";
+  static const passwordSpecialError = "Add at least one special character.";
+  static const passwordDigitError = "Add at least one digit.";
+  static const confirmPassword = "Confirm Password";
+  static const resetPassword = "Reset Password";
+  static const enterYourUserName = "Enter the username of your account";
+
   // Login
   static const welcomeBack = "Welcome Back!";
   static const login = "Login";

@@ -32,9 +32,21 @@ class AppRouter {
         pageBuilder: TransitionFactory.fadingPageBuilder(
           child: BlocProvider(
             create: (context) => LoginCubit(),
-            child: const LoginPage(),
+            child: LoginPage(),
           ),
         ),
+        routes: [
+          GoRoute(
+            path: AppRoutes.forgotPassword,
+            name: AppRoutes.forgotPassword,
+            pageBuilder: TransitionFactory.fadingPageBuilder(
+              child: BlocProvider(
+                create: (context) => ForgotPasswordCubit(),
+                child: ForgotPasswordPage(),
+              ),
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: '/${AppRoutes.setupSecurityQuestions}',
@@ -75,10 +87,13 @@ class AppRouter {
       final isLoggedIn =
           (await _storage.read(key: EncryptedPreferences.tokens))?.isNotEmpty ??
           false;
-      final isLoggingIn = state.uri == Uri.parse('/login');
+      final isLoggingIn = state.uri == Uri.parse('/${AppRoutes.login}');
+      final isInForgotPassword =
+          state.uri ==
+          Uri.parse('/${AppRoutes.login}/${AppRoutes.forgotPassword}');
 
       // If not logged in and not on login page, redirect to login
-      if (!isLoggedIn && !isLoggingIn) {
+      if (!isLoggedIn && !isLoggingIn && !isInForgotPassword) {
         return '/${AppRoutes.login}';
       }
 

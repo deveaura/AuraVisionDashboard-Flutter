@@ -18,9 +18,10 @@ sealed class Failure {
     UnexpectedError() => AppStrings.unexpectedError.tr(),
     NetworkError() => AppStrings.networkError.tr(),
     DataParsingException() => AppStrings.dataParsingError.tr(),
-    ForbiddenError() => AppStrings.forbiddenError.tr(),
-    UnauthorizedError() => AppStrings.unauthorizedError.tr(),
     ServerError() => AppStrings.serverError.tr(),
+    ForbiddenError() => AppStrings.forbiddenError.tr(),
+    UnauthorizedError(message: final message) => message,
+    NotAcceptable(message: final message) => message,
     UnprocessableContent(message: final message) => message,
     NotFoundError(message: final message) => message,
   };
@@ -39,17 +40,22 @@ sealed class Failure {
           type: DioExceptionType.badResponse,
           response: Response(statusCode: 401),
         ):
-          return const UnauthorizedError();
+          return UnauthorizedError(error.response?.data['message']);
         case DioException(
           type: DioExceptionType.badResponse,
           response: Response(statusCode: 403),
         ):
-          return const ForbiddenError();
+          return ForbiddenError(error.response?.data['message']);
         case DioException(
           type: DioExceptionType.badResponse,
           response: Response(statusCode: 404),
         ):
-          return UnprocessableContent(error.response?.data['message']);
+          return NotFoundError(error.response?.data['message']);
+        case DioException(
+          type: DioExceptionType.badResponse,
+          response: Response(statusCode: 406),
+        ):
+          return NotAcceptable(error.response?.data['message']);
         case DioException(
           type: DioExceptionType.badResponse,
           response: Response(statusCode: 422),
@@ -88,11 +94,18 @@ class NetworkError extends Failure {
 }
 
 class ForbiddenError extends Failure {
-  const ForbiddenError();
+  final String message;
+  const ForbiddenError(this.message);
 }
 
 class UnauthorizedError extends Failure {
-  const UnauthorizedError();
+  final String message;
+  const UnauthorizedError(this.message);
+}
+
+class NotAcceptable extends Failure {
+  final String message;
+  const NotAcceptable(this.message);
 }
 
 class UnprocessableContent extends Failure {
