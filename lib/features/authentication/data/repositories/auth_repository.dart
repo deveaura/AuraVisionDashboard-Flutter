@@ -5,21 +5,33 @@ import 'package:fpdart/fpdart.dart';
 import '../../../../core/utilities/failure.dart';
 import '../datasources/auth_datasource.dart';
 import '../models/login/login_model.dart';
-import '../models/register/register_model.dart';
-import '../models/security_questions/answer_model.dart';
-import '../models/security_questions/security_questions_model.dart';
+import '../models/splash_screen/refresh_token_model.dart';
+import '../models/splash_screen/server_up_model.dart';
 
 class AuthRepository {
   final _datasource = AuthDatasource();
 
+  TaskEither<Failure, ServerUpModel> serverUp() {
+    return TaskEither.tryCatch(
+      () async {
+        return await _datasource.serverUp();
+      },
+      (error, stackTrace) {
+        if (error is! DioException) {
+          debugPrint("Error: $error \n StackTrace: $stackTrace");
+        }
+        return Failure.handleError(error);
+      },
+    );
+  }
+
   TaskEither<Failure, LoginModel> login({
     required String username,
     required String password,
-    required bool rememberMe,
   }) {
     return TaskEither.tryCatch(
       () async {
-        return await _datasource.login(username, password, rememberMe);
+        return await _datasource.login(username, password);
       },
       (error, stackTrace) {
         if (error is! DioException) {
@@ -30,106 +42,12 @@ class AuthRepository {
     );
   }
 
-  TaskEither<Failure, RegisterModel> register({
-    required int roleId,
-    required int campusAreaId,
-    required String username,
-    required String password,
-    required String passwordConfirmation,
-    required String firstName,
-    required String lastName,
-    required String phoneNumber,
-    required String address,
-    required String jobTitle,
-    required Uint8List image,
+  TaskEither<Failure, RefreshTokenModel> refreshTokens({
+    required String currentRefreshToken,
   }) {
     return TaskEither.tryCatch(
       () async {
-        return await _datasource.register(
-          roleId,
-          campusAreaId,
-          username,
-          password,
-          passwordConfirmation,
-          firstName,
-          lastName,
-          phoneNumber,
-          address,
-          jobTitle,
-          image,
-        );
-      },
-      (error, stackTrace) {
-        if (error is! DioException) {
-          debugPrint("Error: $error \n StackTrace: $stackTrace");
-        }
-        return Failure.handleError(error);
-      },
-    );
-  }
-
-  TaskEither<Failure, SecurityQuestionsModel> getAllSecurityQuestions() {
-    return TaskEither.tryCatch(
-      () async {
-        return await _datasource.getAllSecurityQuestions();
-      },
-      (error, stackTrace) {
-        if (error is! DioException) {
-          debugPrint("Error: $error \n StackTrace: $stackTrace");
-        }
-        return Failure.handleError(error);
-      },
-    );
-  }
-
-  ///
-  /// This endpoint gets the security questions that admins can use to
-  /// set up their account with.
-  ///
-  TaskEither<Failure, SecurityQuestionsModel> getAvailableSecurityQuestions() {
-    return TaskEither.tryCatch(
-      () async {
-        return await _datasource.getAvailableSecurityQuestions();
-      },
-      (error, stackTrace) {
-        if (error is! DioException) {
-          debugPrint("Error: $error \n StackTrace: $stackTrace");
-        }
-        return Failure.handleError(error);
-      },
-    );
-  }
-
-  TaskEither<Failure, SecurityQuestionsModel> getUserSecurityQuestions({
-    required String username,
-  }) {
-    return TaskEither.tryCatch(
-      () async {
-        return await _datasource.getUserSecurityQuestions(username);
-      },
-      (error, stackTrace) {
-        if (error is! DioException) {
-          debugPrint("Error: $error \n StackTrace: $stackTrace");
-        }
-        return Failure.handleError(error);
-      },
-    );
-  }
-
-  TaskEither<Failure, bool> answerUserSecurityQuestions({
-    required String username,
-    required List<AnswerModel> answers,
-    required String password,
-    required String passwordConfirmation,
-  }) {
-    return TaskEither.tryCatch(
-      () async {
-        return await _datasource.answerUserSecurityQuestions(
-          username,
-          answers,
-          password,
-          passwordConfirmation,
-        );
+        return await _datasource.refreshTokens(currentRefreshToken);
       },
       (error, stackTrace) {
         if (error is! DioException) {

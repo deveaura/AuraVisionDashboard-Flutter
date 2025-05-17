@@ -33,7 +33,7 @@ class SecurityQuestionsModel {
         success: json["success"],
         message: json["message"],
         questions: List<QuestionModel>.from(
-          json["questions"].map((x) => QuestionModel.fromMap(x)),
+          json["data"].map((x) => QuestionModel.fromMap(x)),
         ),
       );
 

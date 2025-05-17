@@ -2,9 +2,9 @@ import 'dart:convert';
 
 class TokensModel {
   final String accessToken;
-  final String? refreshToken;
+  final String refreshToken;
   final DateTime accessTokenExpiresAt;
-  final DateTime? refreshTokenExpiresAt;
+  final DateTime refreshTokenExpiresAt;
 
   TokensModel({
     required this.accessToken,
@@ -34,15 +34,13 @@ class TokensModel {
     accessToken: json["access_token"],
     refreshToken: json["refresh_token"],
     accessTokenExpiresAt: DateTime.parse(json["access_token_expires_at"]),
-    refreshTokenExpiresAt: DateTime.tryParse(
-      "${json["refresh_token_expires_at"]}",
-    ),
+    refreshTokenExpiresAt: DateTime.parse(json["refresh_token_expires_at"]),
   );
 
   Map<String, dynamic> toMap() => {
     "access_token": accessToken,
     "refresh_token": refreshToken,
     "access_token_expires_at": accessTokenExpiresAt.toIso8601String(),
-    "refresh_token_expires_at": refreshTokenExpiresAt?.toIso8601String(),
+    "refresh_token_expires_at": refreshTokenExpiresAt.toIso8601String(),
   };
 }

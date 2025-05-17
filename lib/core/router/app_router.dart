@@ -1,14 +1,18 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/authentication/authentication.dart';
+import '../../features/authentication/data/repositories/security_questions_repository.dart';
 import '../../features/home/home.dart';
-import '../../features/home/presentation/pages/home_page.dart';
-import '../../features/splash_screen/splash_screen.dart';
+import '../constants/app_preferences.dart';
 import '../constants/app_routes.dart';
+import '../utilities/globals.dart';
 import '../utilities/transition_factory.dart';
 
 class AppRouter {
+  static final _storage = getIt.get<FlutterSecureStorage>();
+
   static final goRouter = GoRouter(
     initialLocation: '/${AppRoutes.splashScreen}',
     routes: <RouteBase>[
@@ -32,6 +36,24 @@ class AppRouter {
           ),
         ),
       ),
+      GoRoute(
+        path: '/${AppRoutes.setupSecurityQuestions}',
+        name: AppRoutes.setupSecurityQuestions,
+        pageBuilder: TransitionFactory.fadingPageBuilder(
+          child: BlocProvider(
+            create: (context) => SecurityQuestionsCubit(),
+            child: SecurityQuestionsPage(),
+          ),
+        ),
+        redirect: (context, state) async {
+          final repo = SecurityQuestionsRepository();
+          final result = await repo.checkSecurityQuestions().run();
+          return result.fold(
+            (failure) => null,
+            (success) => '/${AppRoutes.splashScreen}',
+          );
+        },
+      ),
       ShellRoute(
         builder:
             (context, state, child) => MultiBlocProvider(
@@ -49,23 +71,24 @@ class AppRouter {
         ],
       ),
     ],
-    // redirect: (context, state) {
-    //   final isLoggedIn =
-    //       _pref.getString(AppPreferences.token)?.isNotEmpty ?? false;
-    //   final isLoggingIn = state.uri == Uri.parse('/login');
+    redirect: (context, state) async {
+      final isLoggedIn =
+          (await _storage.read(key: EncryptedPreferences.tokens))?.isNotEmpty ??
+          false;
+      final isLoggingIn = state.uri == Uri.parse('/login');
 
-    //   // If not logged in and not on login page, redirect to login
-    //   if (!isLoggedIn && !isLoggingIn) {
-    //     return '/${AppRoutes.login}';
-    //   }
+      // If not logged in and not on login page, redirect to login
+      if (!isLoggedIn && !isLoggingIn) {
+        return '/${AppRoutes.login}';
+      }
 
-    //   // If logged in and on login page, redirect to home
-    //   if (isLoggedIn && isLoggingIn) {
-    //     return '/';
-    //   }
+      // If logged in and on login page, redirect to home
+      if (isLoggedIn && isLoggingIn) {
+        return '/';
+      }
 
-    //   // Allow the routing to continue
-    //   return null;
-    // },
+      // Allow the routing to continue
+      return null;
+    },
   );
 }

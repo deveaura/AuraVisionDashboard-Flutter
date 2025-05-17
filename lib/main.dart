@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
@@ -12,7 +11,6 @@ import 'app.dart';
 import 'core/constants/api_urls.dart';
 import 'core/constants/app_locals.dart';
 import 'core/constants/app_preferences.dart';
-import 'core/services/pusher_service.dart';
 import 'core/utilities/globals.dart';
 import 'shared/presentation/cubit/theme/theme_cubit.dart';
 
@@ -20,7 +18,6 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
   await EasyLocalization.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await initSingletons();
   EasyLocalization.logger.enableBuildModes = [];
   runApp(
@@ -51,9 +48,9 @@ Future<void> initSingletons() async {
       ),
     );
   }
-  if (!getIt.isRegistered<PusherService>()) {
-    getIt.registerSingletonAsync(() async => await PusherService.init());
-  }
+  // if (!getIt.isRegistered<PusherService>()) {
+  //   getIt.registerSingletonAsync(() async => await PusherService.init());
+  // }
   if (!getIt.isRegistered<ThemeCubit>()) {
     getIt.registerSingleton(await ThemeCubit.init());
   }

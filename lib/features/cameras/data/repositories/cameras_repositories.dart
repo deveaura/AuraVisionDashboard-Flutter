@@ -10,6 +10,30 @@ import '../models/cameras_by_campus_model.dart';
 class CamerasRepository {
   final _datasource = CamerasDatasource();
 
+  TaskEither<Failure, CamerasByCampusModel> getCameras({
+    required int campusAreaId,
+    String? nextUrl,
+    String? search,
+    int? floor,
+  }) {
+    return TaskEither.tryCatch(
+      () async {
+        return await _datasource.getCameras(
+          campusAreaId,
+          nextUrl,
+          search,
+          floor,
+        );
+      },
+      (error, stackTrace) {
+        if (error is! DioException) {
+          debugPrint("Error: $error \n StackTrace: $stackTrace");
+        }
+        return Failure.handleError(error);
+      },
+    );
+  }
+
   TaskEither<Failure, CameraModel> getCamera({required int id}) {
     return TaskEither.tryCatch(
       () async {
@@ -30,6 +54,7 @@ class CamerasRepository {
     required String port,
     required int floor,
     required String description,
+    required Uint8List image,
   }) {
     return TaskEither.tryCatch(
       () async {
@@ -39,7 +64,39 @@ class CamerasRepository {
           port,
           floor,
           description,
+          image,
         );
+      },
+      (error, stackTrace) {
+        if (error is! DioException) {
+          debugPrint("Error: $error \n StackTrace: $stackTrace");
+        }
+        return Failure.handleError(error);
+      },
+    );
+  }
+
+  TaskEither<Failure, CameraModel> updateCamera({required CameraModel camera}) {
+    return TaskEither.tryCatch(
+      () async {
+        return await _datasource.updateCamera(camera);
+      },
+      (error, stackTrace) {
+        if (error is! DioException) {
+          debugPrint("Error: $error \n StackTrace: $stackTrace");
+        }
+        return Failure.handleError(error);
+      },
+    );
+  }
+
+  TaskEither<Failure, CameraModel> updateCameraImage({
+    required CameraModel camera,
+    required Uint8List image,
+  }) {
+    return TaskEither.tryCatch(
+      () async {
+        return await _datasource.updateCameraImage(camera, image);
       },
       (error, stackTrace) {
         if (error is! DioException) {
@@ -54,58 +111,6 @@ class CamerasRepository {
     return TaskEither.tryCatch(
       () async {
         return await _datasource.deleteCamera(id);
-      },
-      (error, stackTrace) {
-        if (error is! DioException) {
-          debugPrint("Error: $error \n StackTrace: $stackTrace");
-        }
-        return Failure.handleError(error);
-      },
-    );
-  }
-
-  TaskEither<Failure, CameraModel> updateCamera({
-    required int cameraId,
-    required int campusAreaId,
-    required String ip,
-    required String port,
-    required int floor,
-    required String description,
-  }) {
-    return TaskEither.tryCatch(
-      () async {
-        return await _datasource.updateCamera(
-          cameraId,
-          campusAreaId,
-          ip,
-          port,
-          floor,
-          description,
-        );
-      },
-      (error, stackTrace) {
-        if (error is! DioException) {
-          debugPrint("Error: $error \n StackTrace: $stackTrace");
-        }
-        return Failure.handleError(error);
-      },
-    );
-  }
-
-  TaskEither<Failure, CamerasByCampusModel> getCamerasByCampus({
-    required int campusAreaId,
-    String? nextUrl,
-    String? search,
-    int? floor,
-  }) {
-    return TaskEither.tryCatch(
-      () async {
-        return await _datasource.getCamerasByCampus(
-          campusAreaId,
-          nextUrl,
-          search,
-          floor,
-        );
       },
       (error, stackTrace) {
         if (error is! DioException) {

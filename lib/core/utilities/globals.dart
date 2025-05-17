@@ -1,10 +1,25 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
 
+import '../../shared/data/models/tokens_model.dart';
+import '../constants/app_preferences.dart';
+
 final getIt = GetIt.instance;
+
+Future<TokensModel> getAuthTokens() async {
+  final storage = getIt.get<FlutterSecureStorage>();
+  final tokensJson = await storage.read(key: EncryptedPreferences.tokens);
+  if (tokensJson == null) {
+    throw Exception(
+      "TokensModel from Flutter Secure Storage returned a null value",
+    );
+  }
+  return TokensModel.fromJson(tokensJson);
+}
 
 /// Extension providing utility methods for state checks.
 extension StateCheckExtension<StateType> on StateType {

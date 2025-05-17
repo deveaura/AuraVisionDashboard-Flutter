@@ -18,6 +18,7 @@ sealed class Failure {
     UnexpectedError() => AppStrings.unexpectedError.tr(),
     NetworkError() => AppStrings.networkError.tr(),
     DataParsingException() => AppStrings.dataParsingError.tr(),
+    ForbiddenError() => AppStrings.forbiddenError.tr(),
     UnauthorizedError() => AppStrings.unauthorizedError.tr(),
     ServerError() => AppStrings.serverError.tr(),
     UnprocessableContent(message: final message) => message,
@@ -39,6 +40,11 @@ sealed class Failure {
           response: Response(statusCode: 401),
         ):
           return const UnauthorizedError();
+        case DioException(
+          type: DioExceptionType.badResponse,
+          response: Response(statusCode: 403),
+        ):
+          return const ForbiddenError();
         case DioException(
           type: DioExceptionType.badResponse,
           response: Response(statusCode: 404),
@@ -79,6 +85,10 @@ sealed class Failure {
 
 class NetworkError extends Failure {
   const NetworkError();
+}
+
+class ForbiddenError extends Failure {
+  const ForbiddenError();
 }
 
 class UnauthorizedError extends Failure {

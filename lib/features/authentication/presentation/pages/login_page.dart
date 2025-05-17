@@ -10,7 +10,6 @@ import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
-import '../../../../core/utilities/globals.dart';
 import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/custom_material_button.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
@@ -25,6 +24,9 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   late final LoginCubit cubit;
+  final usernameFocus = FocusNode();
+  final passwordFocus = FocusNode();
+
   @override
   void initState() {
     super.initState();
@@ -63,16 +65,17 @@ class _LoginPageState extends State<LoginPage> {
                       _buildFormBuilder(context),
                       18.verticalSpace,
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
                         children: [
+                          _buildForgotPasswordButton(context),
                           10.horizontalSpace,
-                          _buildRememberMeButton(context),
                         ],
                       ),
                     ],
                   ),
                 ),
                 50.verticalSpace,
-                _loginButton(),
+                _buildLoginButton(),
               ],
             ),
           ),
@@ -81,36 +84,22 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget _buildRememberMeButton(BuildContext context) {
+  Widget _buildForgotPasswordButton(BuildContext context) {
     return TextButton(
-      onPressed: () => cubit.toggleRememberMe(),
+      onPressed: () => context.goNamed(AppRoutes.forgotPassword),
       style: ButtonStyle(
         visualDensity: VisualDensity.compact,
         padding: WidgetStatePropertyAll(
           EdgeInsets.symmetric(horizontal: 10.sp, vertical: 5.sp),
         ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          BlocBuilder<LoginCubit, LoginState>(
-            buildWhen:
-                (_, current) => current.status == LoginStatus.toggleRememberMe,
-            builder: (context, state) {
-              return Checkbox(
-                value: state.rememberMe,
-                onChanged: (_) => cubit.toggleRememberMe(),
-              );
-            },
-          ),
+      child:
           Text(
-            AppStrings.rememberMe,
-            style: AppStyles.f18w400.copyWith(
+            AppStrings.forgotPassword,
+            style: AppStyles.f16w400.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ).tr(),
-        ],
-      ),
     );
   }
 
@@ -122,55 +111,49 @@ class _LoginPageState extends State<LoginPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _usernameField(context),
+            _buildUsernameField(context),
             20.verticalSpace,
-            _passwordField(context),
+            _buildPasswordField(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _usernameField(BuildContext context) {
+  Widget _buildUsernameField(BuildContext context) {
     return CustomTextFormField(
       label: AppStrings.username,
       prefixIcon: ScalableAsset.person,
-      focusNode: cubit.usernameFocus,
+      focusNode: usernameFocus,
       validator: FormBuilderValidators.required(
         errorText: AppStrings.errorEmpty.tr(),
       ),
       keyboardType: TextInputType.name,
       onSubmitted: (_) {
-        FocusScope.of(context).requestFocus(cubit.passwordFocus);
+        FocusScope.of(context).requestFocus(passwordFocus);
       },
     );
   }
 
-  Widget _passwordField(BuildContext context) {
+  Widget _buildPasswordField(BuildContext context) {
     return CustomTextFormField(
       label: AppStrings.password,
       prefixIcon: ScalableAsset.lock,
-      focusNode: cubit.passwordFocus,
+      focusNode: passwordFocus,
       validator: FormBuilderValidators.required(
         errorText: AppStrings.errorEmpty.tr(),
       ),
       obscureText: true,
-      onSubmitted: (_) async => await _loginPressed(),
+      onSubmitted: (_) => _loginPressed(),
     );
   }
 
-  Widget _loginButton() {
+  Widget _buildLoginButton() {
     return BlocConsumer<LoginCubit, LoginState>(
-      buildWhen:
-          (_, current) => current.isAnyOf([
-            (state) => state.status == LoginStatus.sendingLoginRequest,
-            (state) => state.status == LoginStatus.loginSuccess,
-            (state) => state.status == LoginStatus.error,
-          ]),
-
+      buildWhen: (_, current) => current.status != LoginStatus.toggleRememberMe,
       builder: (context, state) {
         return CustomMaterialButton(
-          onPressed: () async => await _loginPressed(),
+          onPressed: _loginPressed,
           height: 62,
           padding: EdgeInsets.symmetric(horizontal: 70.sp),
           borderRadius: 20.r,
@@ -183,21 +166,26 @@ class _LoginPageState extends State<LoginPage> {
         );
       },
       listenWhen:
-          (_, current) => current.isAnyOf([
-            (state) => state.status == LoginStatus.error,
-            (state) => state.status == LoginStatus.loginSuccess,
-            (state) => state.status == LoginStatus.fcmTokenSent,
-          ]),
-      listener: (context, state) async {
+          (_, current) => [
+            LoginStatus.loginError,
+            LoginStatus.loginSuccess,
+            LoginStatus.securityQuestionsChecked,
+            LoginStatus.securityQuestionsSetupRequired,
+          ].contains(current.status),
+      listener: (context, state) {
         if (state.status == LoginStatus.loginSuccess) {
-          context.goNamed(AppRoutes.home);
-        } else if (state.status == LoginStatus.error) {
+          cubit.checkSecurityQuestionsApi();
+        } else if (state.status == LoginStatus.loginError) {
           AppToast.show(
             context: context,
             type: AppToastType.error,
             title: AppStrings.errorOccurred,
             description: state.message ?? '',
           );
+        } else if (state.status == LoginStatus.securityQuestionsSetupRequired) {
+          context.goNamed(AppRoutes.setupSecurityQuestions);
+        } else if (state.status == LoginStatus.securityQuestionsChecked) {
+          context.goNamed(AppRoutes.home);
         }
       },
     );

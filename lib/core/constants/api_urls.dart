@@ -1,5 +1,4 @@
 class ApiUrls {
-  // static const baseUrl = "http://127.0.0.1:8000";
   static const baseApiUrl = "https://auravision.deveaura.com";
 
   // Splash Screen
@@ -9,11 +8,9 @@ class ApiUrls {
   // Login
   static const login = "/api/users/auth/login";
 
-  // Registration
-  static const register = "/api/users/auth/register";
-
   // Security questions
-  static const getAllSecurityQuestions = "/api/security-questions";
+  static const checkSecurityQuestions = "/api/security-questions/check";
+  static const setupSecurityQuestions = "/api/security-questions/setup";
   static const getAvailableSecurityQuestions =
       "/api/security-questions/available";
   static const getUserSecurityQuestions =
@@ -23,24 +20,30 @@ class ApiUrls {
 
   // Settings
   static const logout = "/api/users/auth/logout";
+  static const changeMyPassword = "/api/users/password/update";
 
   // Campus areas
-  static const campusArea = "/api/users/auth/logout";
+  static const campusArea = "/api/campusAreas";
 
   // Cameras
   static const cameras = "/api/cameras";
-
-  // Home page
-  static const authorizePusher = "/broadcasting/auth";
   static const camerasByCampus = "/api/cameras/by-campus-area";
+
+  // Home
+  static const authorizePusher = "/broadcasting/auth";
+
+  // Users
+  static const users = "/api/users";
   static const userProfile = "/api/users/profiles";
-  static const processedViolationsHistory =
-      "/api/violations/processed-violations/history";
+  static String updateProfileImage(int id) => "/api/users/profiles/$id/image";
+  static String resetUserPassword(int id) => "/api/users/$id/password/reset";
+  static String updateUserStatus(int id) => "/api/users/$id/status";
 
   // Notifications
   static const sendPersonalNotifications = "/api/notifications/personal";
   static const sendCampusNotifications = "/api/notifications/broadcasts";
 
-  // Shared urls
+  // Violations
   static const violations = "/api/violations";
+  static String violationByID(int id) => "/api/violations/$id/violation";
 }

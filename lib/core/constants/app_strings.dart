@@ -2,45 +2,24 @@
 /// Constant string variables that store the `string_key` for localization
 ///
 class AppStrings {
-  // Login related strings
+  static const submit = "Submit";
+
+  // Login
   static const welcomeBack = "Welcome Back!";
   static const login = "Login";
   static const username = "Username";
   static const password = "Password";
   static const rememberMe = "Remember Me";
+  static const forgotPassword = "Forgot Password";
+  static const credentialsIncorrect =
+      "The credentials you've entered are incorrect";
 
-  // Home related strings
-  static const auraVision = "AuraVision";
-  static const myAccount = "My Account";
-  static const records = "records";
-  static const cameras = "cameras";
-  static const violations = "violations";
-  static const tabAgainToQuit = "tabAgainToQuit";
-
-  // Violations page
-  static const violationType = "violationType";
-  static const priority = "priority";
-
-  // Violation details page
-  static const violation = "violation";
-  static const date = "date";
-  static const location = "location";
-  static const camera = "camera";
-  static const notes = "notes";
-  static const scanUniversityId = "scanUniversityId";
-  static const captureIdCard = "captureIdCard";
-  static const confirm = "confirm";
-  static const deny = "deny";
-  static const universityIdNumber = "universityIdNumber";
-  static const noStudentsAddedYet = "noStudentsAddedYet";
-  static const noCamerasToUser = "noCamerasToUser";
-  static const studentAlreadyAdded = "studentAlreadyAdded";
-  static const alignBarcodeInFrame = "alignBarcodeInFrame";
-
-  // Cameras page
-  static const floor = "floor";
-  static const search = "search";
-  static const all = "all";
+  // Setup security questions
+  static const setupSecurityQuestions = "Setup Security Questions";
+  static const selectQuestion = "Select question";
+  static const pickAQuestion = "Pick a question";
+  static const question = "Question";
+  static const answer = "Answer";
 
   // Violation types
   static const fighting = "fighting";
@@ -67,72 +46,28 @@ class AppStrings {
   static const priorityVeryHigh = "priorityVeryHigh";
 
   // Violation time filter
-  static const today = "today";
-  static const thisWeek = "thisWeek";
-  static const thisMonth = "thisMonth";
-  static const thisYear = "thisYear";
-
-  // Violation details page
-  static const violationDetails = "violationDetails";
-  static const confirmationLocalAuth = "confirmationLocalAuth";
-  static const denyingLocalAuth = "denyingLocalAuth";
-  static const noDetectedViolation = "noDetectedViolation";
-
-  // Processed violations page
-  static const filtering = "filtering";
-  static const time = "time";
-  static const applyChanges = "applyChanges";
-  static const noNotes = "noNotes";
-
-  // Profile page
-  static const workPlace = "workPlace";
-  static const jobTitle = "jobTitle";
-  static const homeAddress = "homeAddress";
-  static const phoneNumber = "phoneNumber";
-
-  // Settings page
-  static const settings = "settings";
-  static const theme = "theme";
-  static const lightTheme = "lightTheme";
-  static const darkTheme = "darkTheme";
-  static const appLanguage = "appLanguage";
-  static const arabic = "arabic";
-  static const english = "english";
-  static const notificationSound = "notificationSound";
-  static const defaultSound = "defaultSound";
-  static const specialSound = "specialSound";
-  static const logout = "logout";
-  static const doYouWantLogout = "doYouWantLogout";
-  static const yes = "yes";
-  static const no = "no";
-
-  // Notifications page
-  static const notifications = "notifications";
-  static const public = "public";
-  static const private = "private";
-
-  // Create violations page
-  static const addViolation = "addViolation";
-  static const errorSelectAType = "errorSelectAType";
-  static const errorInputAnyInfo = "errorInputAnyInfo";
+  static const today = "Today";
+  static const thisWeek = "This Week";
+  static const thisMonth = "This Month";
+  static const thisYear = "This Year";
 
   // Error & Status strings
   static const success = "success";
-  static const errorOccurred = "errorOccurred";
-  static const contactTechnicalSupport = "contactTechnicalSupport";
-  static const retry = "retry";
-  static const close = "close";
-  static const sessionExpired = "sessionExpired";
-  static const youHaveToLoginAgain = "youHaveToLoginAgain";
-  static const serverConnectionError = "serverConnectionError";
-  static const serverError = "serverError";
-  static const networkError = "networkError";
-  static const dataParsingError = "dataParsingError";
-  static const unexpectedError = "unexpectedError";
-  static const unauthorizedError = "unauthorizedError";
-  static const somethingWentWrong = "somethingWentWrong";
-  static const nothingToShow = "nothingToShow";
+  static const errorOccurred = "Error Occurred!";
+  static const contactTechnicalSupport =
+      "Contact technical support for more details";
+  static const retry = "Retry";
+  static const close = "Close";
+  static const sessionExpired = "Session Expired";
+  static const youHaveToLoginAgain = "You have to login again";
+  static const serverConnectionError = "Couldn't connect to the server";
+  static const serverError = "Something went wrong on our end";
+  static const networkError = "Check your internet connection";
+  static const dataParsingError = "Couldn't parse the data";
+  static const unexpectedError = "Unexpected Error";
+  static const forbiddenError = "Forbidden";
+  static const unauthorizedError = "unauthorized";
+  static const somethingWentWrong = "Something went wrong";
+  static const nothingToShow = "Nothing to show here";
   static const errorEmpty = "This field can't be left empty";
-  static const securityRequired = "securityRequired";
-  static const deviceLockRequired = "deviceLockRequired";
 }

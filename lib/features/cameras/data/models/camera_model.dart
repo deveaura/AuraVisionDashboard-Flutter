@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import '../../../campus_areas/data/models/campus_areas_model.dart';
+import '../../../campus_areas/data/models/campus_area_model.dart';
 
 class CameraModel {
   final int id;

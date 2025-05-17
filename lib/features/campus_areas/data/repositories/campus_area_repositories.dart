@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/utilities/failure.dart';
+import '../models/campus_area_model.dart';
 import '../datasources/campus_areas_datasource.dart';
 import '../models/campus_areas_model.dart';
 
@@ -41,7 +42,9 @@ class CampusAreaRepositories {
     );
   }
 
-  TaskEither<Failure, void> updateCampusArea(CampusAreaModel campusArea) {
+  TaskEither<Failure, CampusAreaModel> updateCampusArea({
+    required CampusAreaModel campusArea,
+  }) {
     return TaskEither.tryCatch(
       () async {
         return await _datasource.updateCampusArea(campusArea);
