@@ -18,7 +18,7 @@ class CampusAreasDatasource {
   Future<CampusAreaModel> addCampusArea(
     String name,
     String description,
-    int floors,
+    String floors,
   ) async {
     final result = await ApiService.post(
       url: ApiUrls.campusArea,

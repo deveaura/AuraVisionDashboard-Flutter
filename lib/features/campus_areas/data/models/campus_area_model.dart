@@ -4,7 +4,7 @@ class CampusAreaModel {
   final int id;
   final String name;
   final String description;
-  final int floors;
+  final String floors;
 
   CampusAreaModel({
     required this.id,
@@ -17,7 +17,7 @@ class CampusAreaModel {
     int? id,
     String? name,
     String? description,
-    int? floors,
+    String? floors,
   }) => CampusAreaModel(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -34,13 +34,13 @@ class CampusAreaModel {
     id: json["id"],
     name: json["name"],
     description: json["description"],
-    floors: int.parse(json["floors"]),
+    floors: json["floors"],
   );
 
   Map<String, dynamic> toMap() => {
     "id": id,
     "name": name,
     "description": description,
-    "floors": floors.toString(),
+    "floors": floors,
   };
 }

@@ -2,7 +2,7 @@ import 'dart:ui';
 
 class AppColors {
   static const whiteColor = Color(0xFFFFFFFF);
-  static const offWhiteColor = Color.fromARGB(255, 245, 245, 245);
+  static const offWhiteColor = Color(0xFFF5F5F5);
   static const lightGreyColor = Color(0xFFDCDCDE);
   static const nevadaColor = Color(0xFF606D76);
   static const greyColor = Color(0xFF3F3F3F);

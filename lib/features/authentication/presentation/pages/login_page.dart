@@ -162,7 +162,7 @@ class _LoginPageState extends State<LoginPage> {
           labelStyle: AppStyles.f23w700.copyWith(
             color: Theme.of(context).colorScheme.surface,
           ),
-          isLoading: (state.status == LoginStatus.sendingLoginRequest),
+          isLoading: (state.status == LoginStatus.loading),
         );
       },
       listenWhen:

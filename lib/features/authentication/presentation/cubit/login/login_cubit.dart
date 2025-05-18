@@ -34,7 +34,7 @@ class LoginCubit extends Cubit<LoginState> {
   }
 
   Future<void> loginApi() async {
-    emit(state.copyWith(status: LoginStatus.sendingLoginRequest));
+    emit(state.copyWith(status: LoginStatus.loading));
     final result =
         await _repository
             .login(
@@ -77,7 +77,7 @@ class LoginCubit extends Cubit<LoginState> {
   }
 
   Future<void> checkSecurityQuestionsApi() async {
-    emit(state.copyWith(status: LoginStatus.checkingSecurityQuestions));
+    emit(state.copyWith(status: LoginStatus.loading));
     final result = await _questionsRepository.checkSecurityQuestions().run();
     result.fold(
       (failure) {

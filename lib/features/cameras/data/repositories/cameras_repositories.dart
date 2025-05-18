@@ -52,7 +52,7 @@ class CamerasRepository {
     required int campusAreaId,
     required String ip,
     required String port,
-    required int floor,
+    required String floor,
     required String description,
     required Uint8List image,
   }) {

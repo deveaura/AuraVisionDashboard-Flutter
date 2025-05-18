@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import '../../../../core/constants/api_urls.dart';
 import '../../../../core/services/api_service.dart';
 import '../../../../core/utilities/globals.dart';
-import '../../../../shared/data/models/tokens_model.dart';
 import '../models/camera_model.dart';
 import '../models/cameras_by_campus_model.dart';
 
@@ -18,7 +17,7 @@ class CamerasDatasource {
   ]) async {
     final result = await ApiService.get(
       url: nextUrl ?? '${ApiUrls.camerasByCampus}/$campusAreaId',
-      authToken: getIt.get<TokensModel>().accessToken,
+      authToken: (await getAuthTokens()).accessToken,
       queryParameters: {
         if (floor != null) "floor": floor,
         if (search != null) "search": search,
@@ -39,7 +38,7 @@ class CamerasDatasource {
     int campusAreaId,
     String ip,
     String port,
-    int floor,
+    String floor,
     String description,
     Uint8List image,
   ) async {

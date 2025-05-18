@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/authentication/authentication.dart';
 import '../../features/authentication/data/repositories/security_questions_repository.dart';
+import '../../features/campus_areas/campus_areas.dart';
 import '../../features/home/home.dart';
 import '../constants/app_preferences.dart';
 import '../constants/app_routes.dart';
@@ -69,7 +70,10 @@ class AppRouter {
       ShellRoute(
         builder:
             (context, state, child) => MultiBlocProvider(
-              providers: [BlocProvider(create: (context) => HomeCubit())],
+              providers: [
+                BlocProvider(create: (context) => HomeCubit()),
+                BlocProvider(create: (context) => CampusAreasCubit()),
+              ],
               child: child,
             ),
         routes: [

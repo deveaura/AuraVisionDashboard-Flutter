@@ -27,7 +27,7 @@ class CampusAreaRepositories {
   TaskEither<Failure, CampusAreaModel> addCampusArea({
     required String name,
     required String description,
-    required int floors,
+    required String floors,
   }) {
     return TaskEither.tryCatch(
       () async {

@@ -2,10 +2,9 @@ part of 'login_cubit.dart';
 
 enum LoginStatus {
   initial,
+  loading,
   toggleRememberMe,
-  sendingLoginRequest,
   loginSuccess,
-  checkingSecurityQuestions,
   securityQuestionsChecked,
   securityQuestionsSetupRequired,
   loginError,

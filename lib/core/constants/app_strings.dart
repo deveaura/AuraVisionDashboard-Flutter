@@ -4,6 +4,34 @@
 class AppStrings {
   static const submit = "Submit";
 
+  // Campus area
+  static const addCampusArea = "Add Campus Area";
+  static const campusAreaAdded = "Campus area added";
+  static const campusAreaUpdated = "Campus area updated";
+  static const campusAreaDeleted = "Campus area deleted";
+  static const noCampusAreasFound = "No campus areas found";
+  static const name = "Name";
+  static const description = "Description";
+  static const floors = "Floors";
+  static const actions = "Actions";
+  static const edit = "Edit";
+  static const delete = "Delete";
+  static const editCampusArea = "Edit Campus Area";
+  static const invalidNumber = "Invalid number";
+  static const minFloorsError = "Floor count can't be lower than one";
+  static const cancel = "Cancel";
+  static const save = "Save";
+  static const add = "Add";
+  static const deleteCampusArea = "Delete campus area";
+  static const deleteConfirmation = "Are you sure you want to delete";
+
+  // Camera
+  static const cameras = "Cameras";
+  static const violations = "Violations";
+  static const campusAreas = "Campus Areas";
+  static const users = "Users";
+  static const notifications = "Notifications";
+
   // Forgot password
   static const usernameNotFound = "We couldn't find this username";
   static const passwordResetSuccess = "Password was reset successfully";
