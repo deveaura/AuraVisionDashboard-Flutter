@@ -1,47 +1,84 @@
 part of 'cameras_cubit.dart';
 
+enum CamerasStatus {
+  initial,
+  loading,
+  loadingMore,
+  loaded,
+  submitting,
+  added,
+  updated,
+  imageUpdated,
+  deleted,
+  error,
+}
+
+enum CampusAreasStatus { initial, loading, loaded, error }
+
 class CamerasState extends Equatable {
-  final bool isLoading;
-  final List<CameraModel> cameras;
-  final int currentPage;
-  final String? nextPageUrl;
-  final String? errorMessage;
-  final bool isEditing;
+  final CamerasStatus status;
+  final CamerasByCampusModel? model;
+  final String? message;
+  final bool isEditMode;
+
+  final List<CampusAreaModel> campusAreas;
+  final CampusAreasStatus campusAreasStatus;
+  final String? campusAreasMessage;
+  final CampusAreaModel? selectedCampusArea;
+
+  final String searchQuery;
+  final int? floorFilter;
 
   const CamerasState({
-    this.isLoading = false,
-    this.cameras = const [],
-    this.currentPage = 0,
-    this.nextPageUrl,
-    this.errorMessage,
-    this.isEditing = false,
+    this.status = CamerasStatus.initial,
+    this.model,
+    this.message,
+    this.isEditMode = false,
+    this.campusAreas = const [],
+    this.campusAreasStatus = CampusAreasStatus.initial,
+    this.campusAreasMessage,
+    this.selectedCampusArea,
+    this.searchQuery = '',
+    this.floorFilter,
   });
 
   CamerasState copyWith({
-    bool? isLoading,
-    List<CameraModel>? cameras,
-    int? currentPage,
-    String? nextPageUrl,
-    String? errorMessage,
-    bool? isEditing,
+    CamerasStatus? status,
+    CamerasByCampusModel? model,
+    String? message,
+    bool? isEditMode,
+    List<CampusAreaModel>? campusAreas,
+    CampusAreasStatus? campusAreasStatus,
+    String? campusAreasMessage,
+    CampusAreaModel? selectedCampusArea,
+    String? searchQuery,
+    int? floorFilter,
   }) {
     return CamerasState(
-      isLoading: isLoading ?? this.isLoading,
-      cameras: cameras ?? this.cameras,
-      currentPage: currentPage ?? this.currentPage,
-      nextPageUrl: nextPageUrl,
-      errorMessage: errorMessage,
-      isEditing: isEditing ?? this.isEditing,
+      status: status ?? this.status,
+      model: model ?? this.model,
+      message: message,
+      isEditMode: isEditMode ?? this.isEditMode,
+      campusAreas: campusAreas ?? this.campusAreas,
+      campusAreasStatus: campusAreasStatus ?? this.campusAreasStatus,
+      campusAreasMessage: campusAreasMessage,
+      selectedCampusArea: selectedCampusArea ?? this.selectedCampusArea,
+      searchQuery: searchQuery ?? this.searchQuery,
+      floorFilter: floorFilter ?? this.floorFilter,
     );
   }
 
   @override
   List<Object?> get props => [
-    isLoading,
-    cameras,
-    currentPage,
-    nextPageUrl,
-    errorMessage,
-    isEditing,
+    status,
+    model,
+    message,
+    isEditMode,
+    campusAreas,
+    campusAreasStatus,
+    campusAreasMessage,
+    selectedCampusArea,
+    searchQuery,
+    floorFilter,
   ];
 }

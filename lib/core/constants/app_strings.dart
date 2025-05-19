@@ -5,6 +5,7 @@ class AppStrings {
   static const submit = "Submit";
 
   // Campus area
+  static const campusAreas = "Campus Areas";
   static const addCampusArea = "Add Campus Area";
   static const campusAreaAdded = "Campus area added";
   static const campusAreaUpdated = "Campus area updated";
@@ -25,10 +26,27 @@ class AppStrings {
   static const deleteCampusArea = "Delete campus area";
   static const deleteConfirmation = "Are you sure you want to delete";
 
-  // Camera
+  // Cameras
   static const cameras = "Cameras";
+  static const loadingCampusAreas = "Loading campus areas";
+  static const exitEditMode = "Exit edit mode";
+  static const enterEditMode = "Enter edit mode";
+  static const addCamera = "Add Camera";
+  static const floor = "Floor";
+  static const editCamera = "Edit Camera";
+  static const ipAddress = "IP Address";
+  static const port = "Port";
+  static const pickImage = "Pick Image";
+  static const changeImage = "Change Image";
+  static const cameraUpdated = "Camera updated";
+  static const cameraAdded = "Camera added";
+  static const deleteCamera = "Delete camera";
+  static const cameraDeleted = "Camera deleted";
+  static const noCamerasFound = "No cameras found";
+  static const pleasePickImage = "Please pick an image";
+  static const search = "Search";
+
   static const violations = "Violations";
-  static const campusAreas = "Campus Areas";
   static const users = "Users";
   static const notifications = "Notifications";
 

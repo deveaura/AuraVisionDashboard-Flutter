@@ -1,15 +1,12 @@
 import 'dart:convert';
 
-import 'package:equatable/equatable.dart';
-
 import 'camera_model.dart';
 
-class CamerasByCampusModel extends Equatable {
+class CamerasByCampusModel {
   final int currentPage;
   final List<CameraModel> cameras;
-  final dynamic nextPageUrl;
+  final String? nextPageUrl;
   final int perPage;
-  final dynamic prevPageUrl;
   final int total;
 
   const CamerasByCampusModel({
@@ -17,14 +14,13 @@ class CamerasByCampusModel extends Equatable {
     required this.cameras,
     required this.nextPageUrl,
     required this.perPage,
-    required this.prevPageUrl,
     required this.total,
   });
 
   CamerasByCampusModel copyWith({
     int? currentPage,
     List<CameraModel>? cameras,
-    dynamic nextPageUrl,
+    String? nextPageUrl,
     int? perPage,
     dynamic prevPageUrl,
     int? total,
@@ -33,7 +29,6 @@ class CamerasByCampusModel extends Equatable {
     cameras: cameras ?? this.cameras,
     nextPageUrl: nextPageUrl ?? this.nextPageUrl,
     perPage: perPage ?? this.perPage,
-    prevPageUrl: prevPageUrl ?? this.prevPageUrl,
     total: total ?? this.total,
   );
 
@@ -50,7 +45,6 @@ class CamerasByCampusModel extends Equatable {
         ),
         nextPageUrl: json["next_page_url"],
         perPage: json["per_page"],
-        prevPageUrl: json["prev_page_url"],
         total: json["total"],
       );
 
@@ -59,17 +53,6 @@ class CamerasByCampusModel extends Equatable {
     "data": List<dynamic>.from(cameras.map((x) => x.toMap())),
     "next_page_url": nextPageUrl,
     "per_page": perPage,
-    "prev_page_url": prevPageUrl,
     "total": total,
   };
-
-  @override
-  List<Object?> get props => [
-    currentPage,
-    cameras,
-    nextPageUrl,
-    perPage,
-    prevPageUrl,
-    total,
-  ];
 }

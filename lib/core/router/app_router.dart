@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/authentication/authentication.dart';
 import '../../features/authentication/data/repositories/security_questions_repository.dart';
+import '../../features/cameras/cameras.dart';
 import '../../features/campus_areas/campus_areas.dart';
 import '../../features/home/home.dart';
 import '../constants/app_preferences.dart';
@@ -73,6 +74,7 @@ class AppRouter {
               providers: [
                 BlocProvider(create: (context) => HomeCubit()),
                 BlocProvider(create: (context) => CampusAreasCubit()),
+                BlocProvider(create: (context) => CamerasCubit()),
               ],
               child: child,
             ),
