@@ -8,6 +8,9 @@ class UserModel {
   final int roleId;
   final int campusAreaId;
   final String username;
+
+  /// Evaluates to `true` if the user is "enabled", and false otherwise
+  final bool status;
   final DateTime createdAt;
   final DateTime updatedAt;
   final CampusAreaModel campusArea;
@@ -18,6 +21,7 @@ class UserModel {
     required this.roleId,
     required this.campusAreaId,
     required this.username,
+    required this.status,
     required this.createdAt,
     required this.updatedAt,
     required this.campusArea,
@@ -29,6 +33,7 @@ class UserModel {
     int? roleId,
     int? campusAreaId,
     String? username,
+    bool? status,
     DateTime? createdAt,
     DateTime? updatedAt,
     CampusAreaModel? campusArea,
@@ -38,6 +43,7 @@ class UserModel {
     roleId: roleId ?? this.roleId,
     campusAreaId: campusAreaId ?? this.campusAreaId,
     username: username ?? this.username,
+    status: status ?? this.status,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     campusArea: campusArea ?? this.campusArea,
@@ -53,6 +59,7 @@ class UserModel {
     roleId: json["role_id"],
     campusAreaId: json["campus_area_id"],
     username: json["username"],
+    status: (json["status"] == "enabled") ? true : false,
     createdAt: DateTime.parse(json["created_at"]),
     updatedAt: DateTime.parse(json["updated_at"]),
     campusArea: CampusAreaModel.fromMap(json["campus_area"]),
@@ -64,6 +71,7 @@ class UserModel {
     "role_id": roleId,
     "campus_area_id": campusAreaId,
     "username": username,
+    "status": status ? "enabled" : "disabled",
     "created_at": createdAt.toIso8601String(),
     "updated_at": updatedAt.toIso8601String(),
     "campus_area": campusArea.toMap(),

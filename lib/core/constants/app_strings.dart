@@ -4,6 +4,34 @@
 class AppStrings {
   static const submit = "Submit";
 
+  // Users
+  static const all = "All";
+  static const addUser = "Add User";
+  static const noUsersFound = "No users were found";
+  static const campusArea = "Campus area";
+  static const role = "Role";
+  static const image = "Image";
+  static const phoneNumber = "Phone Number";
+  static const viewDetails = "View Details";
+  static const fullName = "Full Name";
+  static const status = "Status";
+  static const enabled = "enabled";
+  static const disabled = "disabled";
+  static const enable = "Enable";
+  static const disable = "Disable";
+  static const enableUser = "Enable User";
+  static const disableUser = "Disable User";
+  static const enableConfirmation =
+      "Are you sure about enabling the account with username: ";
+  static const disableConfirmation =
+      "Are you sure about disabling the account with username: ";
+  static const passwordChangedSuccess = "User password changed";
+  static const passwordsDoNotMatch = "Passwords doesn't match";
+  static const userStatusUpdated = "Updated user status";
+  static const changePassword = "Change password";
+  static const changePasswordFor =
+      "Change password for account with username: ";
+
   // Campus area
   static const campusAreas = "Campus Areas";
   static const addCampusArea = "Add Campus Area";
@@ -46,6 +74,10 @@ class AppStrings {
   static const pleasePickImage = "Please pick an image";
   static const search = "Search";
 
+  // Home
+  static const logout = "Logout";
+  static const settings = "Settings";
+  static const profile = "Profile";
   static const violations = "Violations";
   static const users = "Users";
   static const notifications = "Notifications";

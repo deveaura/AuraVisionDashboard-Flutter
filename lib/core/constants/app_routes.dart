@@ -4,4 +4,5 @@ class AppRoutes {
   static const setupSecurityQuestions = 'setup_security_questions';
   static const forgotPassword = 'forgot_password';
   static const home = 'home';
+  static const userDetails = 'user_details';
 }

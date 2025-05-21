@@ -10,6 +10,12 @@ class AppStyles {
     fontVariations: const [FontVariation.weight(400)],
   );
 
+  static final f14w600 = TextStyle(
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w600,
+    fontVariations: const [FontVariation.weight(600)],
+  );
+
   static final f16w400 = TextStyle(
     fontSize: 16.sp,
     fontWeight: FontWeight.w400,

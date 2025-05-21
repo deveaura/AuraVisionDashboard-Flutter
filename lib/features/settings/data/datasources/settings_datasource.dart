@@ -3,13 +3,6 @@ import '../../../../core/services/api_service.dart';
 import '../../../../core/utilities/globals.dart';
 
 class SettingsDatasource {
-  Future<void> logout() async {
-    await ApiService.post(
-      url: ApiUrls.logout,
-      authToken: (await getAuthTokens()).accessToken,
-    );
-  }
-
   Future<bool> changePassword(
     String password,
     String passwordConfirmation,

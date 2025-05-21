@@ -1,10 +1,17 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/api_urls.dart';
+import '../../../../core/constants/app_routes.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../shared/presentation/widgets/app_toast.dart';
+import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../cameras/presentation/pages/cameras_page.dart';
 import '../../../campus_areas/presentation/pages/campus_areas_page.dart';
 import '../../../notifications/presentation/pages/notifications_page.dart';
@@ -56,8 +63,30 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<HomeCubit, HomeState>(
+    return BlocConsumer<HomeCubit, HomeState>(
+      listener: (context, state) {
+        if (state.status == HomeStatus.fetchingError) {
+          AppToast.show(
+            context: context,
+            type: AppToastType.error,
+            description: state.errorMessage ?? AppStrings.unexpectedError,
+          );
+        }
+      },
       builder: (context, state) {
+        if (state.status == HomeStatus.fetchingUserDetails) {
+          return Scaffold(body: LoadingDialog());
+        }
+        if (state.status == HomeStatus.fetchingError) {
+          return Scaffold(
+            body: Center(
+              child: Text(
+                AppStrings.somethingWentWrong,
+                style: AppStyles.f23w700,
+              ),
+            ),
+          );
+        }
         return Scaffold(
           appBar: _buildAppBar(),
           drawer: _buildDrawer(),
@@ -102,60 +131,90 @@ class _HomePageState extends State<HomePage> {
   }
 
   Drawer _buildDrawer() {
-    final userName = 'John Doe'; // Placeholder for now
-
     return Drawer(
-      child: Column(
-        children: [
-          UserAccountsDrawerHeader(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            accountName: Text(
-              userName,
-              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600),
-            ),
-            accountEmail: null,
-            currentAccountPicture: CircleAvatar(
-              backgroundColor: Colors.grey,
-              // backgroundImage: NetworkImage(userImageUrl),
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.settings),
-                  title: Text('Profile', style: TextStyle(fontSize: 16.sp)),
-                  onTap: () {
-                    // Navigate to settings or handle tap
-                  },
+      child: BlocBuilder<HomeCubit, HomeState>(
+        builder: (context, state) {
+          return Column(
+            children: [
+              UserAccountsDrawerHeader(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary,
                 ),
-                ListTile(
-                  leading: const Icon(Icons.settings),
-                  title: Text('Settings', style: TextStyle(fontSize: 16.sp)),
-                  onTap: () {
-                    // Navigate to settings or handle tap
-                  },
+                accountName: Text(
+                  "${state.userModel!.profile.firstName} ${state.userModel!.profile.lastName}",
+                  style: TextStyle(
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.all(16.w),
-            child: ListTile(
-              leading: const Icon(Icons.logout, color: Colors.red),
-              title: Text(
-                'Logout',
-                style: TextStyle(color: Colors.red, fontSize: 16.sp),
+                accountEmail: null,
+                currentAccountPicture: CircleAvatar(
+                  backgroundImage: CachedNetworkImageProvider(
+                    "${ApiUrls.baseApiUrl}${state.userModel!.profile.image.url}",
+                  ),
+                ),
               ),
-              onTap: () {
-                // Handle logout action
-              },
-            ),
-          ),
-        ],
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.zero,
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.settings),
+                      title: Text(
+                        AppStrings.profile,
+                        style: TextStyle(fontSize: 16.sp),
+                      ),
+                      onTap: () {
+                        // Navigate to profile page
+                      },
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.settings),
+                      title: Text(
+                        AppStrings.settings,
+                        style: TextStyle(fontSize: 16.sp),
+                      ),
+                      onTap: () {
+                        // Show settings pop-up dialog
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              BlocListener<HomeCubit, HomeState>(
+                listener: (context, state) {
+                  if (state.status == HomeStatus.loggingOut) {
+                    LoadingDialog.show(context);
+                  }
+                  if (state.status == HomeStatus.loggedOut) {
+                    context.pop();
+                    context.goNamed(AppRoutes.splashScreen);
+                  }
+                  if (state.status == HomeStatus.logoutError) {
+                    context.pop();
+                    AppToast.show(
+                      context: context,
+                      type: AppToastType.error,
+                      description:
+                          state.errorMessage ?? AppStrings.unexpectedError,
+                    );
+                  }
+                },
+                child: Padding(
+                  padding: EdgeInsets.all(16.w),
+                  child: ListTile(
+                    leading: const Icon(Icons.logout, color: Colors.red),
+                    title: Text(
+                      AppStrings.logout,
+                      style: TextStyle(color: Colors.red, fontSize: 16.sp),
+                    ),
+                    onTap: () => context.read<HomeCubit>().logout(),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

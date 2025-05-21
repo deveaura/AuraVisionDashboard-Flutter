@@ -7,6 +7,7 @@ import '../../features/authentication/data/repositories/security_questions_repos
 import '../../features/cameras/cameras.dart';
 import '../../features/campus_areas/campus_areas.dart';
 import '../../features/home/home.dart';
+import '../../features/users/users.dart';
 import '../constants/app_preferences.dart';
 import '../constants/app_routes.dart';
 import '../utilities/globals.dart';
@@ -75,6 +76,7 @@ class AppRouter {
                 BlocProvider(create: (context) => HomeCubit()),
                 BlocProvider(create: (context) => CampusAreasCubit()),
                 BlocProvider(create: (context) => CamerasCubit()),
+                BlocProvider(create: (context) => UsersCubit()),
               ],
               child: child,
             ),

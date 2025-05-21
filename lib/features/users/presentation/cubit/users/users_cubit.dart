@@ -1,0 +1,225 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../campus_areas/data/models/campus_area_model.dart';
+import '../../../../campus_areas/data/repositories/campus_areas_repository.dart';
+import '../../../data/enums/user_role_enum.dart';
+import '../../../data/models/user_model.dart';
+import '../../../data/models/users_model.dart';
+import '../../../data/repositories/users_repository.dart';
+
+part 'users_state.dart';
+
+class UsersCubit extends Cubit<UsersState> {
+  UsersCubit() : super(const UsersState()) {
+    _init();
+  }
+
+  final _repository = UsersRepository();
+  final _campusRepository = CampusAreasRepository();
+
+  Future<void> _init() async {
+    await loadCampusAreas();
+  }
+
+  Future<void> loadCampusAreas() async {
+    emit(state.copyWith(campusAreasStatus: CampusAreasStatus.loading));
+    final result = await _campusRepository.getCampusAreas().run();
+    result.fold(
+      (failure) {
+        emit(
+          state.copyWith(
+            campusAreasStatus: CampusAreasStatus.error,
+            campusAreasMessage: failure.toString(),
+          ),
+        );
+      },
+      (model) {
+        emit(
+          state.copyWith(
+            campusAreasStatus: CampusAreasStatus.loaded,
+            campusAreas: model.campusAreas,
+          ),
+        );
+        fetchInitialUsers(campusArea: null, role: null);
+      },
+    );
+  }
+
+  Future<void> fetchInitialUsers({
+    required CampusAreaModel? campusArea,
+    required UserRole? role,
+    String? search,
+  }) async {
+    emit(
+      UsersState(
+        status: UsersStatus.loading,
+        selectedCampusArea: campusArea,
+        selectedRole: role,
+        searchQuery: search ?? state.searchQuery,
+        usersModel: null,
+        message: null,
+        campusAreas: state.campusAreas,
+        campusAreasStatus: state.campusAreasStatus,
+        campusAreasMessage: state.campusAreasMessage,
+      ),
+    );
+
+    final result =
+        await _repository
+            .getUsers(
+              campusAreaId: state.selectedCampusArea?.id,
+              role: state.selectedRole,
+              search: state.searchQuery.isEmpty ? null : state.searchQuery,
+            )
+            .run();
+
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          status: UsersStatus.error,
+          message: failure.toString(),
+          usersModel: null,
+        ),
+      ),
+      (model) => emit(
+        state.copyWith(
+          status: UsersStatus.loaded,
+          usersModel: model,
+          message: null,
+        ),
+      ),
+    );
+  }
+
+  Future<void> fetchNextPage() async {
+    if (state.status == UsersStatus.loadingMore) return;
+    if (state.usersModel?.nextPageUrl == null) return;
+
+    emit(state.copyWith(status: UsersStatus.loadingMore));
+
+    final result =
+        await _repository
+            .getUsers(
+              nextUrl: state.usersModel!.nextPageUrl,
+              campusAreaId: state.selectedCampusArea?.id,
+              role: state.selectedRole,
+              search: state.searchQuery.isEmpty ? null : state.searchQuery,
+            )
+            .run();
+
+    result.fold(
+      (failure) => emit(
+        state.copyWith(status: UsersStatus.error, message: failure.toString()),
+      ),
+      (nextModel) {
+        final updatedUsers = List<UserModel>.from(state.usersModel!.userModels)
+          ..addAll(nextModel.userModels);
+        final updatedModel = nextModel.copyWith(userModels: updatedUsers);
+        emit(
+          state.copyWith(
+            status: UsersStatus.loaded,
+            usersModel: updatedModel,
+            message: null,
+          ),
+        );
+      },
+    );
+  }
+
+  void changeSelectedCampusArea(CampusAreaModel? campusArea) {
+    fetchInitialUsers(campusArea: campusArea, role: state.selectedRole);
+  }
+
+  void changeSelectedRole(UserRole? role) {
+    fetchInitialUsers(role: role, campusArea: state.selectedCampusArea);
+  }
+
+  void updateSearchQuery(String query) {
+    fetchInitialUsers(
+      search: query,
+      campusArea: state.selectedCampusArea,
+      role: state.selectedRole,
+    );
+  }
+
+  Future<void> resetUserPassword({
+    required int userId,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    emit(state.copyWith(status: UsersStatus.changingPassword));
+    final result =
+        await _repository
+            .resetUserPassword(
+              userId: userId,
+              password: password,
+              passwordConfirmation: passwordConfirmation,
+            )
+            .run();
+    result.fold(
+      (failure) => emit(
+        state.copyWith(status: UsersStatus.error, message: failure.toString()),
+      ),
+      (success) {
+        if (success) {
+          emit(state.copyWith(status: UsersStatus.passwordChanged));
+        } else {
+          emit(
+            state.copyWith(
+              status: UsersStatus.error,
+              message: "Failed to reset password",
+            ),
+          );
+        }
+      },
+    );
+  }
+
+  Future<void> updateUserStatus({
+    required int userId,
+    required bool isActive,
+  }) async {
+    emit(state.copyWith(status: UsersStatus.changingStatus));
+    final result =
+        await _repository
+            .updateUserStatus(userId: userId, isActive: isActive)
+            .run();
+    result.fold(
+      (failure) => emit(
+        state.copyWith(status: UsersStatus.error, message: failure.toString()),
+      ),
+      (success) {
+        if (success) {
+          final updatedUser = state.usersModel!.userModels
+              .firstWhere((u) => u.id == userId)
+              .copyWith(status: isActive);
+
+          final index = state.usersModel!.userModels.indexWhere(
+            (u) => u.id == userId,
+          );
+
+          final updatedUsers = state.usersModel!.copyWith();
+          updatedUsers.userModels[index] = updatedUser;
+
+          emit(
+            state.copyWith(
+              status: UsersStatus.statusChanged,
+              usersModel: updatedUsers,
+            ),
+          );
+          // Note: UserModel lacks a status field. Refetching the list to reflect
+          // status changes in the UI, assuming API includes status in UserModel.
+          // fetchInitialUsers();
+        } else {
+          emit(
+            state.copyWith(
+              status: UsersStatus.error,
+              message: "Failed to update user status",
+            ),
+          );
+        }
+      },
+    );
+  }
+}

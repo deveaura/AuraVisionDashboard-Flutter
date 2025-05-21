@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -87,6 +86,10 @@ class _CamerasPageState extends State<CamerasPage> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
+                contentPadding: EdgeInsets.symmetric(
+                  vertical: 15.sp,
+                  horizontal: 10.sp,
+                ),
                 hintText: AppStrings.search.tr(),
                 prefixIcon: Icon(Icons.search),
                 isDense: true,
@@ -118,6 +121,10 @@ class _CamerasPageState extends State<CamerasPage> {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: InputDecoration(
+                contentPadding: EdgeInsets.symmetric(
+                  vertical: 15.sp,
+                  horizontal: 10.sp,
+                ),
                 hintText: AppStrings.floor.tr(),
                 prefixIcon: Icon(Icons.layers),
                 isDense: true,
@@ -198,7 +205,7 @@ class _CamerasPageState extends State<CamerasPage> {
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(12.r),
       ),
       child: BlocBuilder<CamerasCubit, CamerasState>(
         buildWhen:
@@ -230,7 +237,7 @@ class _CamerasPageState extends State<CamerasPage> {
               }
             },
             dropdownColor: Theme.of(context).colorScheme.primaryContainer,
-            borderRadius: BorderRadius.circular(16.r),
+            borderRadius: BorderRadius.circular(12.r),
           );
         },
       ),

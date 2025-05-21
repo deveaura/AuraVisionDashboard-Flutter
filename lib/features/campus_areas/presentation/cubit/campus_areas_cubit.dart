@@ -2,14 +2,14 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/campus_area_model.dart';
-import '../../data/repositories/campus_area_repositories.dart';
+import '../../data/repositories/campus_areas_repository.dart';
 
 part 'campus_areas_state.dart';
 
 class CampusAreasCubit extends Cubit<CampusAreasState> {
   CampusAreasCubit() : super(const CampusAreasState());
 
-  final _repository = CampusAreaRepositories();
+  final _repository = CampusAreasRepository();
 
   Future<void> fetchCampusAreas() async {
     emit(state.copyWith(status: CampusAreasStatus.loading));

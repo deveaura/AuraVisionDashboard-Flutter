@@ -27,7 +27,6 @@ class LiveFeedDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cameraUrl = "https://${camera.ip}:${camera.port}/video";
-    print(cameraUrl);
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
       backgroundColor: Theme.of(context).colorScheme.surface,

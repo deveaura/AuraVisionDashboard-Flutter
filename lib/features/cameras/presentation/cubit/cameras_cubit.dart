@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../campus_areas/data/models/campus_area_model.dart';
-import '../../../campus_areas/data/repositories/campus_area_repositories.dart';
+import '../../../campus_areas/data/repositories/campus_areas_repository.dart';
 import '../../data/models/camera_model.dart';
 import '../../data/models/cameras_by_campus_model.dart';
 import '../../data/repositories/cameras_repositories.dart';
@@ -16,7 +16,7 @@ class CamerasCubit extends Cubit<CamerasState> {
   }
 
   final _repository = CamerasRepository();
-  final _campusRepository = CampusAreaRepositories();
+  final _campusRepository = CampusAreasRepository();
 
   Future<void> _init() async {
     await loadCampusAreas();

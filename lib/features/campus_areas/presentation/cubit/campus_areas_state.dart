@@ -1,5 +1,3 @@
-// lib/features/campus_areas/presentation/cubit/campus_areas_state.dart
-
 part of 'campus_areas_cubit.dart';
 
 enum CampusAreasStatus {

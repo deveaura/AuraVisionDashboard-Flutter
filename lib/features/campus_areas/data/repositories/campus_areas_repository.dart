@@ -7,7 +7,7 @@ import '../models/campus_area_model.dart';
 import '../datasources/campus_areas_datasource.dart';
 import '../models/campus_areas_model.dart';
 
-class CampusAreaRepositories {
+class CampusAreasRepository {
   final _datasource = CampusAreasDatasource();
 
   TaskEither<Failure, CampusAreasModel> getCampusAreas() {
