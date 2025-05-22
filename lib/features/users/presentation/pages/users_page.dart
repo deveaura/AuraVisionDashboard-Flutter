@@ -105,7 +105,7 @@ class _UsersPageState extends State<UsersPage> {
             onPressed:
                 () => context.goNamed(
                   AppRoutes.userDetails,
-                  extra: {'mode': 'adding'},
+                  queryParameters: {'mode': 'adding'},
                 ),
             style: ButtonStyle(
               padding: WidgetStatePropertyAll(EdgeInsets.all(15.sp)),
@@ -189,15 +189,20 @@ class _UsersPageState extends State<UsersPage> {
                         return DataRow(
                           cells: [
                             DataCell(
-                              user.profile.image.url.isNotEmpty
-                                  ? NetworkImagePreview(
-                                    imageUrl:
-                                        '${ApiUrls.baseApiUrl}${user.profile.image.url}',
-                                    width: 50.w,
-                                    height: 50.h,
-                                    fit: BoxFit.cover,
-                                  )
-                                  : Icon(Icons.person, size: 50.sp),
+                              Container(
+                                clipBehavior: Clip.antiAlias,
+                                margin: EdgeInsets.all(2.r),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                ),
+                                child: NetworkImagePreview(
+                                  imageUrl:
+                                      '${ApiUrls.baseApiUrl}${user.profile.image.url}',
+                                  width: 50.r,
+                                  height: 50.r,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
                             ),
                             DataCell(Text(user.username)),
                             DataCell(
@@ -229,9 +234,9 @@ class _UsersPageState extends State<UsersPage> {
                                     onPressed:
                                         () => context.goNamed(
                                           AppRoutes.userDetails,
-                                          extra: {
+                                          queryParameters: {
                                             'mode': 'viewing',
-                                            'userId': user.id,
+                                            'user_id': '${user.id}',
                                           },
                                         ),
                                     tooltip: AppStrings.viewDetails,
@@ -241,9 +246,9 @@ class _UsersPageState extends State<UsersPage> {
                                     onPressed:
                                         () => context.goNamed(
                                           AppRoutes.userDetails,
-                                          extra: {
+                                          queryParameters: {
                                             'mode': 'editing',
-                                            'userId': user.id,
+                                            'user_id': '${user.id}',
                                           },
                                         ),
                                     tooltip: AppStrings.edit,

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../shared/data/models/tokens_model.dart';
 import '../constants/app_preferences.dart';
+import '../constants/app_strings.dart';
 
 final getIt = GetIt.instance;
 
@@ -62,4 +63,26 @@ void closeApp() {
     // desktop or other platforms
     exit(0);
   }
+}
+
+String? passwordValidator(String? value) {
+  if (value == null || value.isEmpty) {
+    return AppStrings.errorEmpty;
+  }
+  if (value.length < 8) {
+    return AppStrings.passwordMinLengthError;
+  }
+  if (!RegExp(r'.*[A-Z].*').hasMatch(value)) {
+    return AppStrings.passwordUpperCaseError;
+  }
+  if (!RegExp(r'.*[a-z].*').hasMatch(value)) {
+    return AppStrings.passwordLowerCaseError;
+  }
+  if (!RegExp(r'.*[0-9].*').hasMatch(value)) {
+    return AppStrings.passwordDigitError;
+  }
+  if (!RegExp(r'.*[\!\@\#\$\%\^\&\*\.].*').hasMatch(value)) {
+    return AppStrings.passwordSpecialError;
+  }
+  return null; // all good
 }

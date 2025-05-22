@@ -17,28 +17,6 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
   final _repository = SecurityQuestionsRepository();
   final formKey = GlobalKey<FormBuilderState>();
 
-  String? passwordValidator(String? value) {
-    if (value == null || value.isEmpty) {
-      return AppStrings.errorEmpty;
-    }
-    if (value.length < 8) {
-      return AppStrings.passwordMinLengthError;
-    }
-    if (!RegExp(r'.*[A-Z].*').hasMatch(value)) {
-      return AppStrings.passwordUpperCaseError;
-    }
-    if (!RegExp(r'.*[a-z].*').hasMatch(value)) {
-      return AppStrings.passwordLowerCaseError;
-    }
-    if (!RegExp(r'.*[0-9].*').hasMatch(value)) {
-      return AppStrings.passwordDigitError;
-    }
-    if (!RegExp(r'.*[\!\@\#\$\%\^\&\*\.].*').hasMatch(value)) {
-      return AppStrings.passwordSpecialError;
-    }
-    return null; // all good
-  }
-
   String? confirmPasswordValidator(String? value) {
     final newPassword =
         formKey.currentState?.value[AppStrings.newPassword] ?? "";

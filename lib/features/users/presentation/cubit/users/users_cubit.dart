@@ -222,4 +222,23 @@ class UsersCubit extends Cubit<UsersState> {
       },
     );
   }
+
+  void applyUserAddition(UserModel newUser) {
+    final updatedUserModels = state.usersModel!.userModels;
+    updatedUserModels.insert(0, newUser);
+    final updatedModel = state.usersModel!.copyWith(
+      userModels: updatedUserModels,
+    );
+    emit(state.copyWith(usersModel: updatedModel));
+  }
+
+  void applyUserUpdate(UserModel updatedUser) {
+    final updatedUserModels = state.usersModel!.userModels;
+    final index = updatedUserModels.indexWhere((u) => u.id == updatedUser.id);
+    updatedUserModels[index] = updatedUser;
+    final updatedModel = state.usersModel!.copyWith(
+      userModels: updatedUserModels,
+    );
+    emit(state.copyWith(usersModel: updatedModel));
+  }
 }

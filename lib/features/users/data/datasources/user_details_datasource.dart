@@ -46,10 +46,10 @@ class UserDetailsDatasource {
         "image": 'data:image/jpeg;base64,${base64Encode(image)}',
       },
     );
-    return UserModel.fromMap(result.data);
+    return UserModel.fromMap(result.data['data']['user']);
   }
 
-  Future<bool> updateUser(
+  Future<UserModel> updateUser(
     int userId,
     String username,
     int campusAreaId,
@@ -72,7 +72,7 @@ class UserDetailsDatasource {
         "job_title": jobTitle,
       },
     );
-    return result.data['success'];
+    return UserModel.fromMap(result.data['data']);
   }
 
   Future<String> updateProfileImage(int userId, Uint8List image) async {

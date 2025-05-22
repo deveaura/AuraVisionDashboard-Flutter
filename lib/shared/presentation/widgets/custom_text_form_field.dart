@@ -30,6 +30,8 @@ class CustomTextFormField extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final TextInputAction? textInputAction;
   final int? maxLines;
+  final bool enabled;
+  final String? initialValue;
   const CustomTextFormField({
     super.key,
     required this.label,
@@ -51,6 +53,8 @@ class CustomTextFormField extends StatefulWidget {
     this.inputFormatters,
     this.textInputAction,
     this.maxLines = 1,
+    this.enabled = true,
+    this.initialValue,
   });
 
   @override
@@ -66,6 +70,8 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
   Widget build(BuildContext context) {
     return SizedBox(
       child: FormBuilderTextField(
+        initialValue: widget.initialValue,
+        enabled: widget.enabled,
         maxLines: widget.maxLines,
         name: (widget.name == null) ? widget.label : widget.name!,
         focusNode: widget.focusNode,

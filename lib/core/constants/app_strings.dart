@@ -4,6 +4,22 @@
 class AppStrings {
   static const submit = "Submit";
 
+  // User add/details
+  static const userDetails = "User Details";
+  static const operationSuccessful = "Operation executed successfully";
+  static const userAddedSuccessfully = "User added successfully";
+  static const viewing = "View";
+  static const adding = "Add";
+  static const editing = "Edit";
+  static const firstName = "First Name";
+  static const lastName = "Last Name";
+  static const address = "Address";
+  static const jobTitle = "Job Title";
+  static const createdAt = "Created At";
+  static const updatedAt = "Updated At";
+  static const reset = "Reset";
+  static const back = "Back";
+
   // Users
   static const all = "All";
   static const addUser = "Add User";

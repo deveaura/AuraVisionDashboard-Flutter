@@ -1,0 +1,481 @@
+import 'dart:typed_data';
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../../core/constants/api_urls.dart';
+import '../../../../core/constants/app_routes.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/app_input_decoration.dart';
+import '../../../../core/theme/app_styles.dart';
+import '../../../../core/utilities/globals.dart';
+import '../../../../shared/presentation/widgets/app_toast.dart';
+import '../../../../shared/presentation/widgets/custom_material_button.dart';
+import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
+import '../../../../shared/presentation/widgets/loading_dialog.dart';
+import '../../../../shared/presentation/widgets/network_image_preview.dart';
+import '../../../campus_areas/data/models/campus_area_model.dart';
+import '../../data/enums/user_role_enum.dart';
+import '../cubit/user_details/user_details_cubit.dart';
+import '../cubit/users/users_cubit.dart';
+
+class UserDetailsPage extends StatefulWidget {
+  const UserDetailsPage({super.key});
+
+  @override
+  State<UserDetailsPage> createState() => _UserDetailsPageState();
+}
+
+class _UserDetailsPageState extends State<UserDetailsPage> {
+  late final UserDetailsCubit _cubit;
+  late final UsersCubit _usersCubit;
+  final _formKey = GlobalKey<FormBuilderState>();
+  Uint8List? _pickedImage;
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit = BlocProvider.of<UserDetailsCubit>(context);
+    _usersCubit = BlocProvider.of<UsersCubit>(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(AppStrings.userDetails, style: AppStyles.f23w700).tr(),
+        centerTitle: true,
+        surfaceTintColor: Theme.of(context).colorScheme.surface,
+        leading: BackButton(onPressed: () => context.goNamed(AppRoutes.home)),
+      ),
+      body: SafeArea(
+        child: BlocConsumer<UserDetailsCubit, UserDetailsState>(
+          listener: (context, state) {
+            if (state.status == UserDetailsStatus.success) {
+              AppToast.show(
+                context: context,
+                type: AppToastType.success,
+                description: AppStrings.operationSuccessful,
+              );
+              if (state.mode == UserDetailsMode.editing) {
+                _usersCubit.applyUserUpdate(state.user!);
+              } else if (state.mode == UserDetailsMode.adding) {
+                _usersCubit.applyUserAddition(state.user!);
+              }
+              context.goNamed(AppRoutes.home);
+            } else if (state.status == UserDetailsStatus.error) {
+              AppToast.show(
+                context: context,
+                type: AppToastType.error,
+                title: AppStrings.errorOccurred,
+                description: state.errorMessage ?? '',
+              );
+            }
+          },
+          builder: (context, state) {
+            if (state.status == UserDetailsStatus.loading) {
+              return const LoadingDialog();
+            }
+            if (state.status == UserDetailsStatus.error) {
+              return Center(
+                child:
+                    Text(state.errorMessage ?? AppStrings.errorOccurred).tr(),
+              );
+            }
+            return SingleChildScrollView(
+              padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 200.w),
+              child: FormBuilder(
+                key: _formKey,
+                enabled: state.mode != UserDetailsMode.viewing,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildFormFields(state),
+                    SizedBox(height: 20.h),
+                    _buildActionButtons(state),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImageWidget(UserDetailsState state) {
+    final imageUrl = state.user?.profile.image.url;
+
+    return Stack(
+      alignment: AlignmentDirectional.bottomEnd,
+      children: [
+        Container(
+          height: 100.r,
+          width: 100.r,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHigh,
+            shape: BoxShape.circle,
+          ),
+          child:
+              (_pickedImage != null)
+                  ? Image.memory(
+                    _pickedImage!,
+                    fit: BoxFit.cover,
+                    height: 100.r,
+                    width: 100.r,
+                  )
+                  : (imageUrl != null && imageUrl.isNotEmpty)
+                  ? NetworkImagePreview(
+                    imageUrl: '${ApiUrls.baseApiUrl}$imageUrl',
+                    fit: BoxFit.cover,
+                    height: 100.r,
+                    width: 100.r,
+                  )
+                  : Icon(Icons.person, size: 70.sp),
+        ),
+        if (state.mode == UserDetailsMode.adding ||
+            state.mode == UserDetailsMode.editing)
+          IconButton(
+            onPressed: () async {
+              final picker = ImagePicker();
+              final pickedFile = await picker.pickImage(
+                source: ImageSource.gallery,
+              );
+              if (pickedFile != null) {
+                final bytes = await pickedFile.readAsBytes();
+                setState(() => _pickedImage = bytes);
+              }
+            },
+            style: ButtonStyle(
+              visualDensity: VisualDensity.compact,
+              padding: WidgetStatePropertyAll(EdgeInsets.zero),
+              backgroundColor: WidgetStatePropertyAll(
+                Theme.of(context).colorScheme.primary,
+              ),
+            ),
+            icon: Icon(Icons.edit, size: 15.sp),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildFormFields(UserDetailsState state) {
+    final isAdding = state.mode == UserDetailsMode.adding;
+    final isEditing = state.mode == UserDetailsMode.editing;
+    final isViewing = state.mode == UserDetailsMode.viewing;
+    final user = state.user;
+
+    final initialValues =
+        user != null
+            ? {
+              'firstName': user.profile.firstName,
+              'lastName': user.profile.lastName,
+              'username': user.username,
+              'campusArea': state.campusAreas.firstWhere(
+                (e) => e.id == user.campusAreaId,
+              ),
+              'phoneNumber': user.profile.phoneNumber,
+              'address': user.profile.address,
+              'jobTitle': user.profile.jobTitle,
+              'role':
+                  UserRole.values.firstWhere((r) => r.id == user.roleId).name,
+              'createdAt': formatDate(user.createdAt),
+              'updatedAt': formatDate(user.updatedAt),
+            }
+            : {};
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildImageWidget(state),
+        20.horizontalSpace,
+        Expanded(
+          child: Column(
+            children: [
+              25.verticalSpace,
+              Row(
+                children: [
+                  Expanded(
+                    child: CustomTextFormField(
+                      name: 'firstName',
+                      label: AppStrings.firstName,
+                      labelMode: LabelMode.labelText,
+                      validator: FormBuilderValidators.firstName(),
+                      initialValue: initialValues['firstName'],
+                    ),
+                  ),
+                  10.horizontalSpace,
+                  Expanded(
+                    child: CustomTextFormField(
+                      name: 'lastName',
+                      label: AppStrings.lastName,
+                      labelMode: LabelMode.labelText,
+                      validator: FormBuilderValidators.lastName(),
+                      initialValue: initialValues['lastName'],
+                    ),
+                  ),
+                ],
+              ),
+              20.verticalSpace,
+              Row(
+                children: [
+                  Expanded(
+                    child: CustomTextFormField(
+                      name: 'username',
+                      label: AppStrings.username,
+                      labelMode: LabelMode.labelText,
+                      validator: FormBuilderValidators.username(
+                        allowDots: true,
+                        allowDash: true,
+                        allowSpecialChar: true,
+                      ),
+                      initialValue: initialValues['username'],
+                    ),
+                  ),
+                  10.horizontalSpace,
+                  Expanded(
+                    child: CustomTextFormField(
+                      name: 'phoneNumber',
+                      label: AppStrings.phoneNumber,
+                      labelMode: LabelMode.labelText,
+                      validator: FormBuilderValidators.phoneNumber(
+                        regex: RegExp(r'^09\d{8}$'),
+                      ),
+                      initialValue: initialValues['phoneNumber'],
+                    ),
+                  ),
+                ],
+              ),
+              20.verticalSpace,
+              CustomTextFormField(
+                name: 'address',
+                label: AppStrings.address,
+                labelMode: LabelMode.labelText,
+                validator: FormBuilderValidators.required(),
+                initialValue: initialValues['address'],
+              ),
+              20.verticalSpace,
+              Row(
+                children: [
+                  if (isAdding)
+                    Expanded(
+                      child: FormBuilderDropdown<UserRole>(
+                        name: 'role',
+                        decoration: AppInputDecoration(
+                          context,
+                        ).copyWith(labelText: AppStrings.role.tr()),
+                        dropdownColor:
+                            Theme.of(context).colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(16.r),
+                        items:
+                            UserRole.values
+                                .map(
+                                  (role) => DropdownMenuItem(
+                                    value: role,
+                                    child: Text(role.name).tr(),
+                                  ),
+                                )
+                                .toList(),
+                        validator: FormBuilderValidators.required(),
+                      ),
+                    )
+                  else if (isViewing)
+                    Expanded(
+                      child: CustomTextFormField(
+                        name: 'role',
+                        label: AppStrings.role,
+                        labelMode: LabelMode.labelText,
+                        initialValue: initialValues['role'],
+                        enabled: false,
+                      ),
+                    ),
+                  if (!isEditing) 10.horizontalSpace,
+                  if (isAdding || isEditing)
+                    Expanded(
+                      child: FormBuilderDropdown<CampusAreaModel>(
+                        name: 'campusArea',
+                        decoration: AppInputDecoration(
+                          context,
+                        ).copyWith(labelText: AppStrings.campusArea.tr()),
+                        dropdownColor:
+                            Theme.of(context).colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(16.r),
+                        items:
+                            state.campusAreas
+                                .map(
+                                  (campus) => DropdownMenuItem(
+                                    value: campus,
+                                    child: Text(campus.name),
+                                  ),
+                                )
+                                .toList(),
+                        validator: FormBuilderValidators.required(),
+                        initialValue: initialValues['campusArea'],
+                      ),
+                    )
+                  else
+                    Expanded(
+                      child: CustomTextFormField(
+                        name: 'campusArea',
+                        label: AppStrings.campusArea,
+                        labelMode: LabelMode.labelText,
+                        initialValue:
+                            (initialValues['campusArea'] as CampusAreaModel)
+                                .name,
+                      ),
+                    ),
+                  10.horizontalSpace,
+                  Expanded(
+                    child: CustomTextFormField(
+                      name: 'jobTitle',
+                      label: AppStrings.jobTitle,
+                      labelMode: LabelMode.labelText,
+                      validator: FormBuilderValidators.required(),
+                      initialValue: initialValues['jobTitle'],
+                    ),
+                  ),
+                ],
+              ),
+              if (isAdding) ...[
+                20.verticalSpace,
+                CustomTextFormField(
+                  name: 'password',
+                  label: AppStrings.password,
+                  labelMode: LabelMode.labelText,
+                  obscureText: true,
+                  validator: passwordValidator,
+                ),
+                20.verticalSpace,
+                CustomTextFormField(
+                  name: 'confirmPassword',
+                  label: AppStrings.confirmPassword,
+                  labelMode: LabelMode.labelText,
+                  obscureText: true,
+                  validator: (String? value) {
+                    final newPassword =
+                        _formKey.currentState?.value['password'] ?? "";
+                    if (value != newPassword) {
+                      return AppStrings.passwordNotMatch;
+                    }
+                    return null; // all good
+                  },
+                ),
+              ],
+              if (isViewing) ...[
+                20.verticalSpace,
+                Row(
+                  children: [
+                    Expanded(
+                      child: CustomTextFormField(
+                        name: 'createdAt',
+                        label: AppStrings.createdAt,
+                        labelMode: LabelMode.labelText,
+                        initialValue: initialValues['createdAt'],
+                        enabled: false,
+                      ),
+                    ),
+                    10.horizontalSpace,
+                    Expanded(
+                      child: CustomTextFormField(
+                        name: 'updatedAt',
+                        label: AppStrings.updatedAt,
+                        labelMode: LabelMode.labelText,
+                        initialValue: initialValues['updatedAt'],
+                        enabled: false,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActionButtons(UserDetailsState state) {
+    final isAdding = state.mode == UserDetailsMode.adding;
+    final isEditing = state.mode == UserDetailsMode.editing;
+    final isViewing = state.mode == UserDetailsMode.viewing;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        if (isAdding || isEditing)
+          CustomMaterialButton(
+            label: isAdding ? AppStrings.add : AppStrings.save,
+            onPressed: () {
+              if (_formKey.currentState?.saveAndValidate() ?? false) {
+                final values = _formKey.currentState!.value;
+                if (isAdding) {
+                  if (_pickedImage == null) {
+                    AppToast.show(
+                      context: context,
+                      type: AppToastType.error,
+                      description: AppStrings.pleasePickImage,
+                    );
+                    return;
+                  }
+                  _cubit.addUser(
+                    roleId: (values['role'] as UserRole).id,
+                    campusAreaId: (values['campusArea'] as CampusAreaModel).id,
+                    username: values['username'],
+                    password: values['password'],
+                    passwordConfirmation: values['confirmPassword'],
+                    firstName: values['firstName'],
+                    lastName: values['lastName'],
+                    phoneNumber: values['phoneNumber'],
+                    address: values['address'],
+                    jobTitle: values['jobTitle'],
+                    image: _pickedImage!,
+                  );
+                } else if (isEditing) {
+                  _cubit.updateUser(
+                    userId: state.user!.id,
+                    username: values['username'],
+                    campusAreaId: (values['campusArea'] as CampusAreaModel).id,
+                    firstName: values['firstName'],
+                    lastName: values['lastName'],
+                    phoneNumber: values['phoneNumber'],
+                    address: values['address'],
+                    jobTitle: values['jobTitle'],
+                  );
+                  if (_pickedImage != null) {
+                    _cubit.updateProfileImage(
+                      userId: state.user!.id,
+                      image: _pickedImage!,
+                    );
+                  }
+                }
+              }
+            },
+            isLoading: state.status == UserDetailsStatus.submitting,
+          ),
+        SizedBox(width: 10.w),
+        if (isEditing)
+          CustomMaterialButton(
+            label: AppStrings.reset,
+            onPressed: () {
+              _formKey.currentState?.reset();
+              setState(() {
+                _pickedImage = null;
+              });
+            },
+          ),
+        SizedBox(width: 10.w),
+        CustomMaterialButton(
+          label: isViewing ? AppStrings.back : AppStrings.cancel,
+          onPressed: () => context.goNamed(AppRoutes.home),
+        ),
+      ],
+    );
+  }
+}

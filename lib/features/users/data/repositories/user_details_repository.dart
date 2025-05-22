@@ -61,7 +61,7 @@ class UserDetailsRepository {
     );
   }
 
-  TaskEither<Failure, bool> updateUser({
+  TaskEither<Failure, UserModel> updateUser({
     required int userId,
     required String username,
     required int campusAreaId,

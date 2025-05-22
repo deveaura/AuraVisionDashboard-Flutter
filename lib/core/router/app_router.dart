@@ -87,6 +87,61 @@ class AppRouter {
             pageBuilder: TransitionFactory.fadingPageBuilder(
               child: const HomePage(),
             ),
+            routes: [
+              GoRoute(
+                path: AppRoutes.userDetails,
+                name: AppRoutes.userDetails,
+                pageBuilder:
+                    (context, state) => TransitionFactory.fadeTransitionPage(
+                      state: state,
+                      child: BlocProvider(
+                        create: (context) {
+                          final parameters = state.uri.queryParameters;
+                          final userIdStr = parameters['user_id'];
+                          final modeStr = parameters['mode'];
+                          final UserDetailsMode mode;
+                          if (modeStr == 'viewing') {
+                            mode = UserDetailsMode.viewing;
+                          } else if (modeStr == 'adding') {
+                            mode = UserDetailsMode.adding;
+                          } else if (modeStr == 'editing') {
+                            mode = UserDetailsMode.editing;
+                          } else {
+                            throw Exception('Invalid mode');
+                          }
+                          return UserDetailsCubit(
+                            mode: mode,
+                            userId: int.tryParse(userIdStr ?? ""),
+                          );
+                        },
+                        child: const UserDetailsPage(),
+                      ),
+                    ),
+                redirect: (context, state) {
+                  final parameters = state.uri.queryParameters;
+                  final userIdStr = parameters['user_id'];
+                  final modeStr = parameters['mode'];
+
+                  if (modeStr == null) return '/';
+
+                  final isModeValid = [
+                    "adding",
+                    "editing",
+                    "viewing",
+                  ].contains(modeStr);
+
+                  if (!isModeValid) return '/';
+
+                  if (modeStr == "adding") return null;
+
+                  if (userIdStr != null) {
+                    if (int.tryParse(userIdStr) != null) return null;
+                  }
+
+                  return '/';
+                },
+              ),
+            ],
           ),
         ],
       ),

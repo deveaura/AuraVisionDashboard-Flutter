@@ -10,6 +10,7 @@ import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
+import '../../../../core/utilities/globals.dart';
 import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/custom_material_button.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
@@ -213,7 +214,7 @@ class _QuestionsFormState extends State<_QuestionsForm> {
                         obscureText: true,
                         focusNode: _focusNodes[widget.state.questions.length],
                         textInputAction: TextInputAction.next,
-                        validator: cubit.passwordValidator,
+                        validator: passwordValidator,
                         onSubmitted: (_) {
                           _focusNodes[widget.state.questions.length + 1]
                               .requestFocus();
