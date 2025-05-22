@@ -116,7 +116,8 @@ class SplashCubit extends Cubit<SplashState> {
             .refreshTokens(currentRefreshToken: currentRefreshToken)
             .run();
     result.fold(
-      (failure) {
+      (failure) async {
+        await _storage.deleteAll();
         emit(TokenRefreshFailed(failure.toString()));
       },
       (model) async {

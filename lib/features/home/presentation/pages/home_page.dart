@@ -159,7 +159,7 @@ class _HomePageState extends State<HomePage> {
                   padding: EdgeInsets.zero,
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.settings),
+                      leading: const Icon(Icons.person),
                       title: Text(
                         AppStrings.profile,
                         style: TextStyle(fontSize: 16.sp),
