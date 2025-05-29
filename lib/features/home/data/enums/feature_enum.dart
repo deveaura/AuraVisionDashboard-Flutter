@@ -22,11 +22,6 @@ enum Feature {
     name: AppStrings.users,
     icon: Icons.person,
     selectedIcon: Icons.person_outlined,
-  ),
-  notifications(
-    name: AppStrings.notifications,
-    icon: Icons.notifications,
-    selectedIcon: Icons.notifications_outlined,
   );
 
   final String name;

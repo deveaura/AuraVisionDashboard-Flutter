@@ -9,6 +9,8 @@ enum UsersStatus {
   passwordChanged,
   changingStatus,
   statusChanged,
+  sendingNotification,
+  notificationSent,
   error,
 }
 

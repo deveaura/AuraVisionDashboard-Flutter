@@ -67,4 +67,26 @@ class UsersRepository {
       },
     );
   }
+
+  TaskEither<Failure, bool> sendPersonalNotification({
+    required int userId,
+    required String title,
+    required String message,
+  }) {
+    return TaskEither.tryCatch(
+      () async {
+        return await _datasource.sendPersonalNotification(
+          userId,
+          title,
+          message,
+        );
+      },
+      (error, stackTrace) {
+        if (error is! DioException) {
+          debugPrint("Error: $error \n StackTrace: $stackTrace");
+        }
+        return Failure.handleError(error);
+      },
+    );
+  }
 }

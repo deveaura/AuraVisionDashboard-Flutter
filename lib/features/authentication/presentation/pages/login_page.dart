@@ -106,15 +106,17 @@ class _LoginPageState extends State<LoginPage> {
   Widget _buildFormBuilder(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w),
-      child: FormBuilder(
-        key: cubit.formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildUsernameField(context),
-            20.verticalSpace,
-            _buildPasswordField(context),
-          ],
+      child: AutofillGroup(
+        child: FormBuilder(
+          key: cubit.formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildUsernameField(context),
+              20.verticalSpace,
+              _buildPasswordField(context),
+            ],
+          ),
         ),
       ),
     );
@@ -125,6 +127,7 @@ class _LoginPageState extends State<LoginPage> {
       label: AppStrings.username,
       prefixIcon: ScalableAsset.person,
       focusNode: usernameFocus,
+      autofillHints: const [AutofillHints.username],
       validator: FormBuilderValidators.required(
         errorText: AppStrings.errorEmpty.tr(),
       ),
@@ -140,6 +143,7 @@ class _LoginPageState extends State<LoginPage> {
       label: AppStrings.password,
       prefixIcon: ScalableAsset.lock,
       focusNode: passwordFocus,
+      autofillHints: const [AutofillHints.password],
       validator: FormBuilderValidators.required(
         errorText: AppStrings.errorEmpty.tr(),
       ),

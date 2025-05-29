@@ -47,4 +47,17 @@ class UsersDatasource {
     );
     return result.data['success'];
   }
+
+  Future<bool> sendPersonalNotification(
+    int userId,
+    String title,
+    String message,
+  ) async {
+    final result = await ApiService.post(
+      url: ApiUrls.sendPersonalNotifications,
+      authToken: (await getAuthTokens()).accessToken,
+      data: {"user_id": userId, "title": title, "message": message},
+    );
+    return result.data['success'];
+  }
 }

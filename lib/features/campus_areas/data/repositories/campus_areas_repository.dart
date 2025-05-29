@@ -71,4 +71,26 @@ class CampusAreasRepository {
       },
     );
   }
+
+  TaskEither<Failure, bool> sendCampusNotification({
+    required int campusAreaId,
+    required String title,
+    required String message,
+  }) {
+    return TaskEither.tryCatch(
+      () async {
+        return await _datasource.sendCampusNotification(
+          campusAreaId,
+          title,
+          message,
+        );
+      },
+      (error, stackTrace) {
+        if (error is! DioException) {
+          debugPrint("Error: $error \n StackTrace: $stackTrace");
+        }
+        return Failure.handleError(error);
+      },
+    );
+  }
 }

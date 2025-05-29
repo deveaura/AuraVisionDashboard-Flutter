@@ -208,14 +208,44 @@ class UsersCubit extends Cubit<UsersState> {
               usersModel: updatedUsers,
             ),
           );
-          // Note: UserModel lacks a status field. Refetching the list to reflect
-          // status changes in the UI, assuming API includes status in UserModel.
-          // fetchInitialUsers();
         } else {
           emit(
             state.copyWith(
               status: UsersStatus.error,
               message: "Failed to update user status",
+            ),
+          );
+        }
+      },
+    );
+  }
+
+  Future<void> sendUserNotification({
+    required int userId,
+    required String title,
+    required String message,
+  }) async {
+    emit(state.copyWith(status: UsersStatus.sendingNotification));
+    final result =
+        await _repository
+            .sendPersonalNotification(
+              userId: userId,
+              title: title,
+              message: message,
+            )
+            .run();
+    result.fold(
+      (failure) => emit(
+        state.copyWith(status: UsersStatus.error, message: failure.toString()),
+      ),
+      (success) {
+        if (success) {
+          emit(state.copyWith(status: UsersStatus.notificationSent));
+        } else {
+          emit(
+            state.copyWith(
+              status: UsersStatus.error,
+              message: "Failed to send notification to user",
             ),
           );
         }

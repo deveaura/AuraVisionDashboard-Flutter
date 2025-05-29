@@ -47,6 +47,14 @@ class AppStrings {
   static const changePassword = "Change password";
   static const changePasswordFor =
       "Change password for account with username: ";
+  static const sendNotification = "Send Notification";
+  static const sendBroadcast = "Send Broadcast";
+  static const sendNotificationTo = "Send notification to";
+  static const sendBroadcastTo = "Send broadcast notification to";
+  static const notificationSentSuccessfully = "Notification sent successfully";
+  static const title = "Title";
+  static const message = "Message";
+  static const send = "Send";
 
   // Campus area
   static const campusAreas = "Campus Areas";
@@ -162,7 +170,7 @@ class AppStrings {
   static const thisYear = "This Year";
 
   // Error & Status strings
-  static const success = "success";
+  static const success = "Success!";
   static const errorOccurred = "Error Occurred!";
   static const contactTechnicalSupport =
       "Contact technical support for more details";

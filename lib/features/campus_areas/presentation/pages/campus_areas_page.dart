@@ -14,8 +14,10 @@ import '../../../../core/theme/app_styles.dart';
 import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/custom_material_button.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
-import '../cubit/campus_areas_cubit.dart';
 import '../../../campus_areas/data/models/campus_area_model.dart';
+import '../cubit/campus_areas_cubit.dart';
+
+part '../widgets/send_broadcast_dialog.dart';
 
 class CampusAreasPage extends StatefulWidget {
   const CampusAreasPage({super.key});
@@ -117,7 +119,10 @@ class _CampusAreasPageState extends State<CampusAreasPage> {
                     DataColumn(label: Text(AppStrings.name).tr()),
                     DataColumn(label: Text(AppStrings.description).tr()),
                     DataColumn(label: Text(AppStrings.floors).tr()),
-                    DataColumn(label: Text(AppStrings.actions).tr()),
+                    DataColumn(
+                      label: Text(AppStrings.actions).tr(),
+                      headingRowAlignment: MainAxisAlignment.center,
+                    ),
                   ],
                   rows:
                       state.campusAreas.map((campusArea) {
@@ -125,7 +130,9 @@ class _CampusAreasPageState extends State<CampusAreasPage> {
                           cells: [
                             DataCell(Text(campusArea.name)),
                             DataCell(Text(campusArea.description)),
-                            DataCell(Text(campusArea.floors.toString())),
+                            DataCell(
+                              Center(child: Text(campusArea.floors.toString())),
+                            ),
                             DataCell(
                               Row(
                                 children: [
@@ -146,6 +153,17 @@ class _CampusAreasPageState extends State<CampusAreasPage> {
                                           context,
                                           campusArea,
                                         ),
+                                  ),
+                                  // Send notification button
+                                  IconButton(
+                                    icon: Icon(Icons.send_rounded),
+                                    onPressed:
+                                        () => _SendBroadcastDialog.show(
+                                          context,
+                                          campusArea: campusArea,
+                                          cubit: _cubit,
+                                        ),
+                                    tooltip: AppStrings.sendNotification,
                                   ),
                                 ],
                               ),

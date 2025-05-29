@@ -51,4 +51,21 @@ class CampusAreasDatasource {
       authToken: (await getAuthTokens()).accessToken,
     );
   }
+
+  Future<bool> sendCampusNotification(
+    int campusAreaId,
+    String title,
+    String message,
+  ) async {
+    final result = await ApiService.post(
+      url: ApiUrls.sendCampusNotifications,
+      authToken: (await getAuthTokens()).accessToken,
+      data: {
+        "campus_area_id": campusAreaId,
+        "title": title,
+        "message": message,
+      },
+    );
+    return result.data['success'];
+  }
 }

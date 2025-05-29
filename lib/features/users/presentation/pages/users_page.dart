@@ -22,6 +22,8 @@ import '../../data/enums/user_role_enum.dart';
 import '../../data/models/user_model.dart';
 import '../cubit/users/users_cubit.dart';
 
+part '../widgets/send_notification_dialog.dart';
+
 class UsersPage extends StatefulWidget {
   const UsersPage({super.key});
 
@@ -140,15 +142,13 @@ class _UsersPageState extends State<UsersPage> {
               AppToast.show(
                 context: context,
                 type: AppToastType.success,
-                title: AppStrings.passwordChangedSuccess,
-                description: '',
+                description: AppStrings.passwordChangedSuccess,
               );
             } else if (state.status == UsersStatus.statusChanged) {
               AppToast.show(
                 context: context,
                 type: AppToastType.success,
-                title: AppStrings.userStatusUpdated,
-                description: '',
+                description: AppStrings.userStatusUpdated,
               );
             }
           },
@@ -229,6 +229,7 @@ class _UsersPageState extends State<UsersPage> {
                             DataCell(
                               Row(
                                 children: [
+                                  // View details button
                                   IconButton(
                                     icon: Icon(Icons.visibility),
                                     onPressed:
@@ -241,6 +242,7 @@ class _UsersPageState extends State<UsersPage> {
                                         ),
                                     tooltip: AppStrings.viewDetails,
                                   ),
+                                  // Edit button
                                   IconButton(
                                     icon: Icon(Icons.edit),
                                     onPressed:
@@ -253,6 +255,7 @@ class _UsersPageState extends State<UsersPage> {
                                         ),
                                     tooltip: AppStrings.edit,
                                   ),
+                                  // Password button
                                   IconButton(
                                     icon: Icon(Icons.lock),
                                     onPressed:
@@ -262,6 +265,7 @@ class _UsersPageState extends State<UsersPage> {
                                         ),
                                     tooltip: AppStrings.changePassword,
                                   ),
+                                  // Status button
                                   IconButton(
                                     icon: Icon(
                                       (user.status)
@@ -277,6 +281,17 @@ class _UsersPageState extends State<UsersPage> {
                                         (user.status)
                                             ? AppStrings.disable
                                             : AppStrings.enable,
+                                  ),
+                                  // Send notification button
+                                  IconButton(
+                                    icon: Icon(Icons.send_rounded),
+                                    onPressed:
+                                        () => _SendNotificationDialog.show(
+                                          context,
+                                          user: user,
+                                          cubit: _cubit,
+                                        ),
+                                    tooltip: AppStrings.sendNotification,
                                   ),
                                 ],
                               ),

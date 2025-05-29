@@ -105,6 +105,42 @@ class CampusAreasCubit extends Cubit<CampusAreasState> {
     );
   }
 
+  Future<void> sendCampusBroadcast({
+    required int campusAreaId,
+    required String title,
+    required String message,
+  }) async {
+    emit(state.copyWith(status: CampusAreasStatus.sendingBroadcast));
+    final result =
+        await _repository
+            .sendCampusNotification(
+              campusAreaId: campusAreaId,
+              title: title,
+              message: message,
+            )
+            .run();
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          status: CampusAreasStatus.error,
+          message: failure.toString(),
+        ),
+      ),
+      (success) {
+        if (success) {
+          emit(state.copyWith(status: CampusAreasStatus.broadcastSent));
+        } else {
+          emit(
+            state.copyWith(
+              status: CampusAreasStatus.error,
+              message: "Failed to send broadcast to campus",
+            ),
+          );
+        }
+      },
+    );
+  }
+
   void clearMessage() {
     emit(state.copyWith(message: null));
   }

@@ -14,7 +14,6 @@ import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../cameras/presentation/pages/cameras_page.dart';
 import '../../../campus_areas/presentation/pages/campus_areas_page.dart';
-import '../../../notifications/presentation/pages/notifications_page.dart';
 import '../../../users/presentation/pages/users_page.dart';
 import '../../../violations/presentation/pages/violations_page.dart';
 import '../../data/enums/feature_enum.dart';
@@ -36,7 +35,6 @@ class _HomePageState extends State<HomePage> {
     CampusAreasPage(),
     ViolationsPage(),
     UsersPage(),
-    NotificationsPage(),
   ];
 
   @override

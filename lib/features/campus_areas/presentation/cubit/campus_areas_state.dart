@@ -8,6 +8,8 @@ enum CampusAreasStatus {
   added,
   updated,
   deleted,
+  sendingBroadcast,
+  broadcastSent,
   error,
 }
 
