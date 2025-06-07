@@ -63,6 +63,34 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
           centerTitle: true,
           surfaceTintColor: Theme.of(context).colorScheme.surface,
           leading: BackButton(onPressed: () => context.goNamed(AppRoutes.home)),
+          actions: [
+            Visibility(
+              visible:
+                  GoRouter.of(context).state.uri.queryParameters['profile'] ==
+                  'true',
+              child: IconButton(
+                onPressed: () {
+                  context.pushReplacementNamed(
+                    AppRoutes.userDetails,
+                    queryParameters: {
+                      'mode':
+                          (_cubit.state.mode == UserDetailsMode.viewing)
+                              ? 'editing'
+                              : 'viewing',
+                      'user_id': '${_cubit.state.user!.id}',
+                      'profile': 'true',
+                    },
+                  );
+                },
+                icon: Icon(
+                  (_cubit.state.mode == UserDetailsMode.viewing)
+                      ? Icons.edit
+                      : Icons.visibility,
+                ),
+              ),
+            ),
+            20.horizontalSpace,
+          ],
         ),
         body: SafeArea(
           child: BlocConsumer<UserDetailsCubit, UserDetailsState>(
@@ -223,7 +251,11 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
                       name: 'firstName',
                       label: AppStrings.firstName,
                       labelMode: LabelMode.labelText,
-                      validator: FormBuilderValidators.firstName(),
+                      validator: FormBuilderValidators.firstName(
+                        regex: RegExp(
+                          r'^[A-Z][a-z]+(?: [A-Z]\.?)?(?: [A-Z][a-z]+)+$',
+                        ),
+                      ),
                       initialValue: initialValues['firstName'],
                     ),
                   ),
@@ -233,7 +265,11 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
                       name: 'lastName',
                       label: AppStrings.lastName,
                       labelMode: LabelMode.labelText,
-                      validator: FormBuilderValidators.lastName(),
+                      validator: FormBuilderValidators.lastName(
+                        regex: RegExp(
+                          r'^[A-Z][a-z]+(?: [A-Z]\.?)?(?: [A-Z][a-z]+)+$',
+                        ),
+                      ),
                       initialValue: initialValues['lastName'],
                     ),
                   ),

@@ -193,7 +193,14 @@ class _HomePageState extends State<HomePage> {
                         style: TextStyle(fontSize: 16.sp),
                       ),
                       onTap: () {
-                        // Navigate to profile page
+                        context.pushNamed(
+                          AppRoutes.userDetails,
+                          queryParameters: {
+                            'mode': 'viewing',
+                            'user_id': '${state.userModel!.id}',
+                            'profile': 'true',
+                          },
+                        );
                       },
                     ),
                     ListTile(

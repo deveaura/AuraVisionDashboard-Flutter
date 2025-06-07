@@ -81,21 +81,6 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
     );
   }
 
-  void setMode(UserDetailsMode newMode) {
-    if (newMode == UserDetailsMode.adding) {
-      emit(state.copyWith(mode: newMode, user: null));
-    } else if (state.user != null) {
-      emit(state.copyWith(mode: newMode));
-    } else {
-      emit(
-        state.copyWith(
-          status: UserDetailsStatus.error,
-          errorMessage: 'No user selected for viewing or editing',
-        ),
-      );
-    }
-  }
-
   Future<void> addUser(
     BuildContext context, {
     required int roleId,
