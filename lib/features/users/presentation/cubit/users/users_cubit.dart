@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../campus_areas/data/models/campus_area_model.dart';
@@ -11,26 +12,26 @@ import '../../../data/repositories/users_repository.dart';
 part 'users_state.dart';
 
 class UsersCubit extends Cubit<UsersState> {
-  UsersCubit() : super(const UsersState()) {
-    _init();
-  }
+  UsersCubit() : super(const UsersState());
 
   final _repository = UsersRepository();
   final _campusRepository = CampusAreasRepository();
 
-  Future<void> _init() async {
-    await loadCampusAreas();
+  Future<void> init(BuildContext context) async {
+    emit(UsersState());
+    await loadCampusAreas(context);
   }
 
-  Future<void> loadCampusAreas() async {
+  Future<void> loadCampusAreas(BuildContext context) async {
     emit(state.copyWith(campusAreasStatus: CampusAreasStatus.loading));
     final result = await _campusRepository.getCampusAreas().run();
     result.fold(
       (failure) {
+        final errorMessage = failure.resolve(context);
         emit(
           state.copyWith(
             campusAreasStatus: CampusAreasStatus.error,
-            campusAreasMessage: failure.toString(),
+            campusAreasMessage: errorMessage,
           ),
         );
       },
@@ -41,12 +42,13 @@ class UsersCubit extends Cubit<UsersState> {
             campusAreas: model.campusAreas,
           ),
         );
-        fetchInitialUsers(campusArea: null, role: null);
+        fetchInitialUsers(context, campusArea: null, role: null);
       },
     );
   }
 
-  Future<void> fetchInitialUsers({
+  Future<void> fetchInitialUsers(
+    BuildContext context, {
     required CampusAreaModel? campusArea,
     required UserRole? role,
     String? search,
@@ -75,13 +77,16 @@ class UsersCubit extends Cubit<UsersState> {
             .run();
 
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: UsersStatus.error,
-          message: failure.toString(),
-          usersModel: null,
-        ),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(
+          state.copyWith(
+            status: UsersStatus.error,
+            message: errorMessage,
+            usersModel: null,
+          ),
+        );
+      },
       (model) => emit(
         state.copyWith(
           status: UsersStatus.loaded,
@@ -92,7 +97,7 @@ class UsersCubit extends Cubit<UsersState> {
     );
   }
 
-  Future<void> fetchNextPage() async {
+  Future<void> fetchNextPage(BuildContext context) async {
     if (state.status == UsersStatus.loadingMore) return;
     if (state.usersModel?.nextPageUrl == null) return;
 
@@ -109,9 +114,10 @@ class UsersCubit extends Cubit<UsersState> {
             .run();
 
     result.fold(
-      (failure) => emit(
-        state.copyWith(status: UsersStatus.error, message: failure.toString()),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(state.copyWith(status: UsersStatus.error, message: errorMessage));
+      },
       (nextModel) {
         final updatedUsers = List<UserModel>.from(state.usersModel!.userModels)
           ..addAll(nextModel.userModels);
@@ -127,23 +133,36 @@ class UsersCubit extends Cubit<UsersState> {
     );
   }
 
-  void changeSelectedCampusArea(CampusAreaModel? campusArea) {
-    fetchInitialUsers(campusArea: campusArea, role: state.selectedRole);
-  }
-
-  void changeSelectedRole(UserRole? role) {
-    fetchInitialUsers(role: role, campusArea: state.selectedCampusArea);
-  }
-
-  void updateSearchQuery(String query) {
+  void changeSelectedCampusArea(
+    BuildContext context, {
+    required CampusAreaModel? campusArea,
+  }) {
     fetchInitialUsers(
+      context,
+      campusArea: campusArea,
+      role: state.selectedRole,
+    );
+  }
+
+  void changeSelectedRole(BuildContext context, {required UserRole? role}) {
+    fetchInitialUsers(
+      context,
+      role: role,
+      campusArea: state.selectedCampusArea,
+    );
+  }
+
+  void updateSearchQuery(BuildContext context, {required String query}) {
+    fetchInitialUsers(
+      context,
       search: query,
       campusArea: state.selectedCampusArea,
       role: state.selectedRole,
     );
   }
 
-  Future<void> resetUserPassword({
+  Future<void> resetUserPassword(
+    BuildContext context, {
     required int userId,
     required String password,
     required String passwordConfirmation,
@@ -158,9 +177,10 @@ class UsersCubit extends Cubit<UsersState> {
             )
             .run();
     result.fold(
-      (failure) => emit(
-        state.copyWith(status: UsersStatus.error, message: failure.toString()),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(state.copyWith(status: UsersStatus.error, message: errorMessage));
+      },
       (success) {
         if (success) {
           emit(state.copyWith(status: UsersStatus.passwordChanged));
@@ -176,7 +196,8 @@ class UsersCubit extends Cubit<UsersState> {
     );
   }
 
-  Future<void> updateUserStatus({
+  Future<void> updateUserStatus(
+    BuildContext context, {
     required int userId,
     required bool isActive,
   }) async {
@@ -186,9 +207,10 @@ class UsersCubit extends Cubit<UsersState> {
             .updateUserStatus(userId: userId, isActive: isActive)
             .run();
     result.fold(
-      (failure) => emit(
-        state.copyWith(status: UsersStatus.error, message: failure.toString()),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(state.copyWith(status: UsersStatus.error, message: errorMessage));
+      },
       (success) {
         if (success) {
           final updatedUser = state.usersModel!.userModels
@@ -220,7 +242,8 @@ class UsersCubit extends Cubit<UsersState> {
     );
   }
 
-  Future<void> sendUserNotification({
+  Future<void> sendUserNotification(
+    BuildContext context, {
     required int userId,
     required String title,
     required String message,
@@ -235,9 +258,10 @@ class UsersCubit extends Cubit<UsersState> {
             )
             .run();
     result.fold(
-      (failure) => emit(
-        state.copyWith(status: UsersStatus.error, message: failure.toString()),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(state.copyWith(status: UsersStatus.error, message: errorMessage));
+      },
       (success) {
         if (success) {
           emit(state.copyWith(status: UsersStatus.notificationSent));

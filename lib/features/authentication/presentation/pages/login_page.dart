@@ -183,7 +183,6 @@ class _LoginPageState extends State<LoginPage> {
           AppToast.show(
             context: context,
             type: AppToastType.error,
-            title: AppStrings.errorOccurred,
             description: state.message ?? '',
           );
         } else if (state.status == LoginStatus.securityQuestionsSetupRequired) {

@@ -21,12 +21,14 @@ import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../../shared/presentation/widgets/network_image_preview.dart';
 import '../../../campus_areas/data/models/campus_area_model.dart';
+import '../../../token_management/presentation/cubit/token_management_cubit.dart';
 import '../../data/enums/user_role_enum.dart';
 import '../cubit/user_details/user_details_cubit.dart';
 import '../cubit/users/users_cubit.dart';
 
 class UserDetailsPage extends StatefulWidget {
-  const UserDetailsPage({super.key});
+  final int? userId;
+  const UserDetailsPage({super.key, this.userId});
 
   @override
   State<UserDetailsPage> createState() => _UserDetailsPageState();
@@ -43,67 +45,81 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
     super.initState();
     _cubit = BlocProvider.of<UserDetailsCubit>(context);
     _usersCubit = BlocProvider.of<UsersCubit>(context);
+    _cubit.init(context, userId: widget.userId);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(AppStrings.userDetails, style: AppStyles.f23w700).tr(),
-        centerTitle: true,
-        surfaceTintColor: Theme.of(context).colorScheme.surface,
-        leading: BackButton(onPressed: () => context.goNamed(AppRoutes.home)),
-      ),
-      body: SafeArea(
-        child: BlocConsumer<UserDetailsCubit, UserDetailsState>(
-          listener: (context, state) {
-            if (state.status == UserDetailsStatus.success) {
-              AppToast.show(
-                context: context,
-                type: AppToastType.success,
-                description: AppStrings.operationSuccessful,
-              );
-              if (state.mode == UserDetailsMode.editing) {
-                _usersCubit.applyUserUpdate(state.user!);
-              } else if (state.mode == UserDetailsMode.adding) {
-                _usersCubit.applyUserAddition(state.user!);
+    return BlocListener<TokenManagementCubit, TokenManagementState>(
+      listener: (context, state) {
+        if (state is Authenticated &&
+            _cubit.state.status == UserDetailsStatus.error) {
+          _cubit.init(context, userId: widget.userId);
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(AppStrings.userDetails, style: AppStyles.f23w700).tr(),
+          centerTitle: true,
+          surfaceTintColor: Theme.of(context).colorScheme.surface,
+          leading: BackButton(onPressed: () => context.goNamed(AppRoutes.home)),
+        ),
+        body: SafeArea(
+          child: BlocConsumer<UserDetailsCubit, UserDetailsState>(
+            listener: (context, state) {
+              if (state.status == UserDetailsStatus.success) {
+                AppToast.show(
+                  context: context,
+                  type: AppToastType.success,
+                  description: AppStrings.operationSuccessful,
+                );
+                if (state.mode == UserDetailsMode.editing) {
+                  _usersCubit.applyUserUpdate(state.user!);
+                } else if (state.mode == UserDetailsMode.adding) {
+                  _usersCubit.applyUserAddition(state.user!);
+                }
+                context.goNamed(AppRoutes.home);
+              } else if (state.status == UserDetailsStatus.error &&
+                  state.errorMessage != null &&
+                  state.errorMessage!.isNotEmpty) {
+                AppToast.show(
+                  context: context,
+                  type: AppToastType.error,
+                  title: AppStrings.errorOccurred,
+                  description: state.errorMessage!,
+                );
               }
-              context.goNamed(AppRoutes.home);
-            } else if (state.status == UserDetailsStatus.error) {
-              AppToast.show(
-                context: context,
-                type: AppToastType.error,
-                title: AppStrings.errorOccurred,
-                description: state.errorMessage ?? '',
-              );
-            }
-          },
-          builder: (context, state) {
-            if (state.status == UserDetailsStatus.loading) {
-              return const LoadingDialog();
-            }
-            if (state.status == UserDetailsStatus.error) {
-              return Center(
-                child:
-                    Text(state.errorMessage ?? AppStrings.errorOccurred).tr(),
-              );
-            }
-            return SingleChildScrollView(
-              padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 200.w),
-              child: FormBuilder(
-                key: _formKey,
-                enabled: state.mode != UserDetailsMode.viewing,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildFormFields(state),
-                    SizedBox(height: 20.h),
-                    _buildActionButtons(state),
-                  ],
+            },
+            builder: (context, state) {
+              if (state.status == UserDetailsStatus.loading) {
+                return const LoadingDialog();
+              }
+              if (state.status == UserDetailsStatus.error) {
+                return Center(
+                  child:
+                      Text(state.errorMessage ?? AppStrings.errorOccurred).tr(),
+                );
+              }
+              return SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  vertical: 20.h,
+                  horizontal: 200.w,
                 ),
-              ),
-            );
-          },
+                child: FormBuilder(
+                  key: _formKey,
+                  enabled: state.mode != UserDetailsMode.viewing,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildFormFields(state),
+                      SizedBox(height: 20.h),
+                      _buildActionButtons(state),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -425,6 +441,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
                     return;
                   }
                   _cubit.addUser(
+                    context,
                     roleId: (values['role'] as UserRole).id,
                     campusAreaId: (values['campusArea'] as CampusAreaModel).id,
                     username: values['username'],
@@ -439,6 +456,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
                   );
                 } else if (isEditing) {
                   _cubit.updateUser(
+                    context,
                     userId: state.user!.id,
                     username: values['username'],
                     campusAreaId: (values['campusArea'] as CampusAreaModel).id,
@@ -450,6 +468,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
                   );
                   if (_pickedImage != null) {
                     _cubit.updateProfileImage(
+                      context,
                       userId: state.user!.id,
                       image: _pickedImage!,
                     );

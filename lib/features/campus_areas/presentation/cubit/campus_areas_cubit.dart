@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/campus_area_model.dart';
@@ -11,16 +12,24 @@ class CampusAreasCubit extends Cubit<CampusAreasState> {
 
   final _repository = CampusAreasRepository();
 
-  Future<void> fetchCampusAreas() async {
+  Future<void> init(BuildContext context) async {
+    emit(CampusAreasState());
+    await fetchCampusAreas(context);
+  }
+
+  Future<void> fetchCampusAreas(BuildContext context) async {
     emit(state.copyWith(status: CampusAreasStatus.loading));
     final result = await _repository.getCampusAreas().run();
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: CampusAreasStatus.error,
-          message: failure.toString(),
-        ),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(
+          state.copyWith(
+            status: CampusAreasStatus.error,
+            message: errorMessage,
+          ),
+        );
+      },
       (model) => emit(
         state.copyWith(
           status: CampusAreasStatus.loaded,
@@ -30,7 +39,8 @@ class CampusAreasCubit extends Cubit<CampusAreasState> {
     );
   }
 
-  Future<void> addCampusArea({
+  Future<void> addCampusArea(
+    BuildContext context, {
     required String name,
     required String description,
     required String floors,
@@ -41,12 +51,15 @@ class CampusAreasCubit extends Cubit<CampusAreasState> {
             .addCampusArea(name: name, description: description, floors: floors)
             .run();
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: CampusAreasStatus.error,
-          message: failure.toString(),
-        ),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(
+          state.copyWith(
+            status: CampusAreasStatus.error,
+            message: errorMessage,
+          ),
+        );
+      },
       (campusArea) => emit(
         state.copyWith(
           status: CampusAreasStatus.added,
@@ -56,17 +69,23 @@ class CampusAreasCubit extends Cubit<CampusAreasState> {
     );
   }
 
-  Future<void> updateCampusArea(CampusAreaModel updatedArea) async {
+  Future<void> updateCampusArea(
+    BuildContext context, {
+    required CampusAreaModel updatedArea,
+  }) async {
     emit(state.copyWith(status: CampusAreasStatus.submitting));
     final result =
         await _repository.updateCampusArea(campusArea: updatedArea).run();
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: CampusAreasStatus.error,
-          message: failure.toString(),
-        ),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(
+          state.copyWith(
+            status: CampusAreasStatus.error,
+            message: errorMessage,
+          ),
+        );
+      },
       (campusArea) {
         final updatedList =
             state.campusAreas.map((area) {
@@ -82,19 +101,25 @@ class CampusAreasCubit extends Cubit<CampusAreasState> {
     );
   }
 
-  Future<void> deleteCampusArea(int id) async {
+  Future<void> deleteCampusArea(
+    BuildContext context, {
+    required int campusAreaId,
+  }) async {
     emit(state.copyWith(status: CampusAreasStatus.submitting));
-    final result = await _repository.deleteCampusArea(id).run();
+    final result = await _repository.deleteCampusArea(campusAreaId).run();
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: CampusAreasStatus.error,
-          message: failure.toString(),
-        ),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(
+          state.copyWith(
+            status: CampusAreasStatus.error,
+            message: errorMessage,
+          ),
+        );
+      },
       (_) {
         final updatedList =
-            state.campusAreas.where((area) => area.id != id).toList();
+            state.campusAreas.where((area) => area.id != campusAreaId).toList();
         emit(
           state.copyWith(
             status: CampusAreasStatus.deleted,
@@ -105,7 +130,8 @@ class CampusAreasCubit extends Cubit<CampusAreasState> {
     );
   }
 
-  Future<void> sendCampusBroadcast({
+  Future<void> sendCampusBroadcast(
+    BuildContext context, {
     required int campusAreaId,
     required String title,
     required String message,
@@ -120,12 +146,15 @@ class CampusAreasCubit extends Cubit<CampusAreasState> {
             )
             .run();
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: CampusAreasStatus.error,
-          message: failure.toString(),
-        ),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(
+          state.copyWith(
+            status: CampusAreasStatus.error,
+            message: errorMessage,
+          ),
+        );
+      },
       (success) {
         if (success) {
           emit(state.copyWith(status: CampusAreasStatus.broadcastSent));

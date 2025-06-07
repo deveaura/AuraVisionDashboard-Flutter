@@ -14,6 +14,7 @@ import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../cameras/presentation/pages/cameras_page.dart';
 import '../../../campus_areas/presentation/pages/campus_areas_page.dart';
+import '../../../token_management/presentation/cubit/token_management_cubit.dart';
 import '../../../users/presentation/pages/users_page.dart';
 import '../../../violations/presentation/pages/violations_page.dart';
 import '../../data/enums/feature_enum.dart';
@@ -42,6 +43,7 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _pageController = PageController();
     _cubit = context.read<HomeCubit>();
+    _cubit.init(context);
   }
 
   @override
@@ -61,50 +63,78 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<HomeCubit, HomeState>(
-      listener: (context, state) {
-        if (state.status == HomeStatus.fetchingError) {
-          AppToast.show(
-            context: context,
-            type: AppToastType.error,
-            description: state.errorMessage ?? AppStrings.unexpectedError,
-          );
-        }
-      },
-      builder: (context, state) {
-        if (state.status == HomeStatus.fetchingUserDetails) {
-          return Scaffold(body: LoadingDialog());
-        }
-        if (state.status == HomeStatus.fetchingError) {
-          return Scaffold(
-            body: Center(
-              child: Text(
-                AppStrings.somethingWentWrong,
-                style: AppStyles.f23w700,
-              ),
-            ),
-          );
-        }
-        return Scaffold(
-          appBar: _buildAppBar(),
-          drawer: _buildDrawer(),
-          body: Row(
-            children: [
-              _buildNavigationRail(state.currentPageIndex),
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  onPageChanged: _onPageChanged,
-                  itemCount: _pages.length,
-                  itemBuilder: (context, index) {
-                    return _pages[index];
-                  },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<TokenManagementCubit, TokenManagementState>(
+          listener: (context, state) {
+            if (state is Authenticated &&
+                (_cubit.state.status == HomeStatus.logoutError ||
+                    _cubit.state.status == HomeStatus.fetchingError)) {
+              _cubit.init(context);
+            }
+          },
+        ),
+        BlocListener<HomeCubit, HomeState>(
+          listener: (context, state) {
+            if (state.status == HomeStatus.fetchingError) {
+              if (state.errorMessage == null || state.errorMessage!.isEmpty) {
+                return;
+              }
+              AppToast.show(
+                context: context,
+                type: AppToastType.error,
+                description: state.errorMessage!,
+              );
+            }
+          },
+        ),
+      ],
+      child: BlocBuilder<HomeCubit, HomeState>(
+        // listener: (context, state) {
+        //   if (state.status == HomeStatus.fetchingError) {
+        //     if (state.errorMessage == null || state.errorMessage!.isEmpty) return;
+        //     AppToast.show(
+        //       context: context,
+        //       type: AppToastType.error,
+        //       description: state.errorMessage!,
+        //     );
+        //   }
+        // },
+        builder: (context, state) {
+          if (state.status == HomeStatus.fetchingUserDetails) {
+            return Scaffold(body: LoadingDialog());
+          }
+          if (state.status == HomeStatus.fetchingError) {
+            return Scaffold(
+              body: Center(
+                child: Text(
+                  AppStrings.somethingWentWrong,
+                  style: AppStyles.f23w700,
                 ),
               ),
-            ],
-          ),
-        );
-      },
+            );
+          }
+          return Scaffold(
+            appBar: _buildAppBar(),
+            drawer: _buildDrawer(),
+            body: Row(
+              children: [
+                _buildNavigationRail(state.currentPageIndex),
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    onPageChanged: _onPageChanged,
+                    itemCount: _pages.length,
+                    itemBuilder: (context, index) {
+                      return _pages[index];
+                    },
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -190,11 +220,14 @@ class _HomePageState extends State<HomePage> {
                   }
                   if (state.status == HomeStatus.logoutError) {
                     context.pop();
+                    if (state.errorMessage == null ||
+                        state.errorMessage!.isEmpty) {
+                      return;
+                    }
                     AppToast.show(
                       context: context,
                       type: AppToastType.error,
-                      description:
-                          state.errorMessage ?? AppStrings.unexpectedError,
+                      description: state.errorMessage!,
                     );
                   }
                 },

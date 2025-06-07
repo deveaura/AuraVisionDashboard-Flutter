@@ -5,14 +5,6 @@ import '../models/security_questions/answer_model.dart';
 import '../models/security_questions/security_questions_model.dart';
 
 class SecurityQuestionsDatasource {
-  Future<bool> checkSecurityQuestions() async {
-    final result = await ApiService.get(
-      url: ApiUrls.checkSecurityQuestions,
-      authToken: (await getAuthTokens()).accessToken,
-    );
-    return result.data['success'];
-  }
-
   Future<bool> setupSecurityQuestions(List<AnswerModel> answers) async {
     final result = await ApiService.post(
       url: ApiUrls.setupSecurityQuestions,

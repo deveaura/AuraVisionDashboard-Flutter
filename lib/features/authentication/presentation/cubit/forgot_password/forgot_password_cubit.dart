@@ -24,7 +24,7 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
     return null; // all good
   }
 
-  Future<void> loadUserQuestions() async {
+  Future<void> loadUserQuestions(BuildContext context) async {
     emit(state.copyWith(status: ForgotPasswordStatus.loadingQuestions));
     // Validate username input
     final username =
@@ -46,7 +46,7 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
         if (failure is NotFoundError) {
           errorMessage = AppStrings.usernameNotFound;
         } else {
-          errorMessage = failure.toString();
+          errorMessage = failure.resolve(context);
         }
         emit(
           state.copyWith(
@@ -65,7 +65,7 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
     );
   }
 
-  Future<void> submitAnswers() async {
+  Future<void> submitAnswers(BuildContext context) async {
     if (!(formKey.currentState?.saveAndValidate() ?? false)) return;
     emit(state.copyWith(status: ForgotPasswordStatus.submittingAnswers));
     final values = formKey.currentState!.value;
@@ -87,14 +87,14 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
               answers: answers,
             )
             .run();
-    result.fold(
-      (failure) => emit(
+    result.fold((failure) {
+      final String errorMessage = failure.resolve(context);
+      emit(
         state.copyWith(
           status: ForgotPasswordStatus.error,
-          message: failure.toString(),
+          message: errorMessage,
         ),
-      ),
-      (_) => emit(state.copyWith(status: ForgotPasswordStatus.success)),
-    );
+      );
+    }, (_) => emit(state.copyWith(status: ForgotPasswordStatus.success)));
   }
 }

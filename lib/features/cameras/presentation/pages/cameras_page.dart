@@ -23,6 +23,7 @@ import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../../shared/presentation/widgets/network_image_preview.dart';
 import '../../../campus_areas/data/models/campus_area_model.dart';
+import '../../../token_management/presentation/cubit/token_management_cubit.dart';
 import '../../data/models/camera_model.dart';
 import '../cubit/cameras_cubit.dart';
 import '../widgets/live_feed_dialog.dart';
@@ -46,6 +47,7 @@ class _CamerasPageState extends State<CamerasPage> {
   void initState() {
     super.initState();
     _cubit = BlocProvider.of<CamerasCubit>(context);
+    _cubit.init(context);
     _scrollController.addListener(_onScroll);
   }
 
@@ -63,138 +65,149 @@ class _CamerasPageState extends State<CamerasPage> {
             _scrollController.position.maxScrollExtent - 200 &&
         _cubit.state.status != CamerasStatus.loadingMore &&
         _cubit.state.model?.nextPageUrl != null) {
-      _cubit.fetchNextPage();
+      _cubit.fetchNextPage(context);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        surfaceTintColor: Theme.of(context).colorScheme.surface,
-        elevation: 10,
-        title: Padding(
-          padding: EdgeInsetsDirectional.only(start: 40.w),
-          child: Text(AppStrings.cameras, style: AppStyles.f20w700).tr(),
-        ),
-        actionsPadding: EdgeInsets.symmetric(
-          horizontal: 80.w,
-        ).copyWith(bottom: 5.h),
-        actions: [
-          SizedBox(
-            width: 250.w,
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: 15.sp,
-                  horizontal: 10.sp,
-                ),
-                hintText: AppStrings.search.tr(),
-                prefixIcon: Icon(Icons.search),
-                isDense: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12.r),
-                  borderSide: BorderSide.none,
-                ),
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-              ),
-              onChanged: (value) {
-                // Debounce search input
-                if (_debounce?.isActive ?? false) _debounce!.cancel();
-                _debounce = Timer(const Duration(milliseconds: 750), () {
-                  _cubit.fetchInitialCameras(
-                    _cubit.state.selectedCampusArea!.id,
-                    search: value.trim(),
-                    floor: int.tryParse(_floorController.text),
-                  );
-                });
-              },
-            ),
+    return BlocListener<TokenManagementCubit, TokenManagementState>(
+      listener: (context, state) {
+        if (state is Authenticated &&
+            (_cubit.state.status == CamerasStatus.error ||
+                _cubit.state.campusAreasStatus == CampusAreasStatus.error)) {
+          _cubit.init(context);
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          surfaceTintColor: Theme.of(context).colorScheme.surface,
+          elevation: 10,
+          title: Padding(
+            padding: EdgeInsetsDirectional.only(start: 40.w),
+            child: Text(AppStrings.cameras, style: AppStyles.f20w700).tr(),
           ),
-          10.horizontalSpace,
-          SizedBox(
-            width: 100.w,
-            child: TextField(
-              controller: _floorController,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: 15.sp,
-                  horizontal: 10.sp,
-                ),
-                hintText: AppStrings.floor.tr(),
-                prefixIcon: Icon(Icons.layers),
-                isDense: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12.r),
-                  borderSide: BorderSide.none,
-                ),
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-              ),
-              onChanged: (value) {
-                // Debounce floor input
-                if (_debounce?.isActive ?? false) _debounce!.cancel();
-                _debounce = Timer(const Duration(milliseconds: 750), () {
-                  // On floor change, fetch cameras
-                  _cubit.fetchInitialCameras(
-                    _cubit.state.selectedCampusArea!.id,
-                    search: _searchController.text.trim(),
-                    floor: int.tryParse(value),
-                  );
-                });
-              },
-            ),
-          ),
-          10.horizontalSpace,
-          _buildCampusAreaDropdown(),
-          10.horizontalSpace,
-          BlocBuilder<CamerasCubit, CamerasState>(
-            builder: (context, state) {
-              return IconButton(
-                icon: Icon(
-                  state.isEditMode ? Icons.edit_off : Icons.edit,
-                  size: 20.sp,
-                ),
-                style: ButtonStyle(
-                  backgroundColor: WidgetStatePropertyAll(
-                    Theme.of(context).colorScheme.primary,
+          actionsPadding: EdgeInsets.symmetric(
+            horizontal: 80.w,
+          ).copyWith(bottom: 5.h),
+          actions: [
+            SizedBox(
+              width: 250.w,
+              child: TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: 15.sp,
+                    horizontal: 10.sp,
                   ),
+                  hintText: AppStrings.search.tr(),
+                  prefixIcon: Icon(Icons.search),
+                  isDense: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                    borderSide: BorderSide.none,
+                  ),
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                 ),
-                tooltip:
-                    state.isEditMode
-                        ? AppStrings.exitEditMode
-                        : AppStrings.enterEditMode,
-                onPressed: _cubit.toggleEditMode,
-              );
-            },
-          ),
-          10.horizontalSpace,
-          IconButton(
-            icon: Icon(Icons.add, size: 20.sp),
-            style: ButtonStyle(
-              backgroundColor: WidgetStatePropertyAll(
-                Theme.of(context).colorScheme.primary,
+                onChanged: (value) {
+                  // Debounce search input
+                  if (_debounce?.isActive ?? false) _debounce!.cancel();
+                  _debounce = Timer(const Duration(milliseconds: 750), () {
+                    _cubit.fetchInitialCameras(
+                      context,
+                      campusAreaId: _cubit.state.selectedCampusArea!.id,
+                      search: value.trim(),
+                      floor: int.tryParse(_floorController.text),
+                    );
+                  });
+                },
               ),
             ),
-            tooltip: AppStrings.addCamera,
-            onPressed: () => _showAddEditDialog(context),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(child: _buildCameraGrid()),
-            if (_cubit.state.status == CamerasStatus.loadingMore)
-              Padding(
-                padding: EdgeInsets.all(12.h),
-                child: const CircularProgressIndicator(),
+            10.horizontalSpace,
+            SizedBox(
+              width: 100.w,
+              child: TextField(
+                controller: _floorController,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: 15.sp,
+                    horizontal: 10.sp,
+                  ),
+                  hintText: AppStrings.floor.tr(),
+                  prefixIcon: Icon(Icons.layers),
+                  isDense: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                    borderSide: BorderSide.none,
+                  ),
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                ),
+                onChanged: (value) {
+                  // Debounce floor input
+                  if (_debounce?.isActive ?? false) _debounce!.cancel();
+                  _debounce = Timer(const Duration(milliseconds: 750), () {
+                    // On floor change, fetch cameras
+                    _cubit.fetchInitialCameras(
+                      context,
+                      campusAreaId: _cubit.state.selectedCampusArea!.id,
+                      search: _searchController.text.trim(),
+                      floor: int.tryParse(value),
+                    );
+                  });
+                },
               ),
+            ),
+            10.horizontalSpace,
+            _buildCampusAreaDropdown(),
+            10.horizontalSpace,
+            BlocBuilder<CamerasCubit, CamerasState>(
+              builder: (context, state) {
+                return IconButton(
+                  icon: Icon(
+                    state.isEditMode ? Icons.edit_off : Icons.edit,
+                    size: 20.sp,
+                  ),
+                  style: ButtonStyle(
+                    backgroundColor: WidgetStatePropertyAll(
+                      Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  tooltip:
+                      state.isEditMode
+                          ? AppStrings.exitEditMode
+                          : AppStrings.enterEditMode,
+                  onPressed: _cubit.toggleEditMode,
+                );
+              },
+            ),
+            10.horizontalSpace,
+            IconButton(
+              icon: Icon(Icons.add, size: 20.sp),
+              style: ButtonStyle(
+                backgroundColor: WidgetStatePropertyAll(
+                  Theme.of(context).colorScheme.primary,
+                ),
+              ),
+              tooltip: AppStrings.addCamera,
+              onPressed: () => _showAddEditDialog(context),
+            ),
           ],
+        ),
+        body: SafeArea(
+          child: Column(
+            children: [
+              Expanded(child: _buildCameraGrid()),
+              if (_cubit.state.status == CamerasStatus.loadingMore)
+                Padding(
+                  padding: EdgeInsets.all(12.h),
+                  child: const CircularProgressIndicator(),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -233,7 +246,10 @@ class _CamerasPageState extends State<CamerasPage> {
                     .toList(),
             onChanged: (campusArea) {
               if (campusArea != null) {
-                _cubit.changeSelectedCampusArea(campusArea);
+                _cubit.changeSelectedCampusArea(
+                  context,
+                  campusArea: campusArea,
+                );
               }
             },
             dropdownColor: Theme.of(context).colorScheme.primaryContainer,
@@ -254,7 +270,9 @@ class _CamerasPageState extends State<CamerasPage> {
             CamerasStatus.deleted,
           ].contains(current.status),
       listener: (context, state) {
-        if (state.status == CamerasStatus.error && state.message != null) {
+        if (state.status == CamerasStatus.error &&
+            state.message != null &&
+            state.message!.isNotEmpty) {
           AppToast.show(
             context: context,
             type: AppToastType.error,
@@ -265,27 +283,25 @@ class _CamerasPageState extends State<CamerasPage> {
           AppToast.show(
             context: context,
             type: AppToastType.success,
-            title: AppStrings.cameraAdded,
-            description: '',
+            description: AppStrings.cameraAdded,
           );
         } else if (state.status == CamerasStatus.updated) {
           AppToast.show(
             context: context,
             type: AppToastType.success,
-            title: AppStrings.cameraUpdated,
-            description: '',
+            description: AppStrings.cameraUpdated,
           );
         } else if (state.status == CamerasStatus.deleted) {
           AppToast.show(
             context: context,
             type: AppToastType.success,
-            title: AppStrings.cameraDeleted,
-            description: '',
+            description: AppStrings.cameraDeleted,
           );
         }
       },
       builder: (context, state) {
-        if (state.status == CamerasStatus.loading) {
+        if (state.status == CamerasStatus.loading ||
+            state.campusAreasStatus == CampusAreasStatus.loading) {
           return LoadingDialog();
         }
         if (state.model?.cameras.isEmpty ?? true) {
@@ -473,9 +489,10 @@ class _CamerasPageState extends State<CamerasPage> {
                             floor: floor,
                             description: description,
                           );
-                          _cubit.updateCamera(updated);
+                          _cubit.updateCamera(context, camera: updated);
                           if (pickedImage != null) {
                             _cubit.updateCameraImage(
+                              context,
                               camera: camera,
                               image: pickedImage!,
                             );
@@ -491,6 +508,7 @@ class _CamerasPageState extends State<CamerasPage> {
                             return;
                           }
                           _cubit.addCamera(
+                            context,
                             campusAreaId: _cubit.state.selectedCampusArea!.id,
                             ip: ip,
                             port: port,
@@ -536,7 +554,8 @@ class _CamerasPageState extends State<CamerasPage> {
                 builder: (context, state) {
                   return CustomMaterialButton(
                     label: AppStrings.delete,
-                    onPressed: () => _cubit.deleteCamera(camera.id),
+                    onPressed:
+                        () => _cubit.deleteCamera(context, cameraId: camera.id),
                     isLoading: state.status == CamerasStatus.submitting,
                   );
                 },

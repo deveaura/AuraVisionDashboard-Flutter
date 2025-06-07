@@ -15,6 +15,7 @@ import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/custom_material_button.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../../campus_areas/data/models/campus_area_model.dart';
+import '../../../token_management/presentation/cubit/token_management_cubit.dart';
 import '../cubit/campus_areas_cubit.dart';
 
 part '../widgets/send_broadcast_dialog.dart';
@@ -33,148 +34,155 @@ class _CampusAreasPageState extends State<CampusAreasPage> {
   void initState() {
     super.initState();
     _cubit = context.read<CampusAreasCubit>();
-    _cubit.fetchCampusAreas();
+    _cubit.init(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Padding(
-          padding: EdgeInsetsDirectional.only(start: 40.w),
-          child: Text(AppStrings.campusAreas, style: AppStyles.f20w700).tr(),
-        ),
-        actionsPadding: EdgeInsets.symmetric(horizontal: 80.w),
-        actions: [
-          FilledButton.icon(
-            onPressed: () => _showAddEditDialog(context),
-            style: ButtonStyle(
-              shape: WidgetStatePropertyAll(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
-              ),
-            ),
-            icon: Icon(Icons.add, size: 18.sp),
-            label: Text(AppStrings.add, style: AppStyles.f18w400).tr(),
+    return BlocListener<TokenManagementCubit, TokenManagementState>(
+      listener: (context, state) {
+        if (state is Authenticated &&
+            _cubit.state.status == CampusAreasStatus.error) {
+          _cubit.init(context);
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Padding(
+            padding: EdgeInsetsDirectional.only(start: 40.w),
+            child: Text(AppStrings.campusAreas, style: AppStyles.f20w700).tr(),
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: BlocConsumer<CampusAreasCubit, CampusAreasState>(
-          listenWhen:
-              (_, current) => [
-                CampusAreasStatus.error,
-                CampusAreasStatus.added,
-                CampusAreasStatus.updated,
-                CampusAreasStatus.deleted,
-              ].contains(current.status),
-          listener: (context, state) {
-            if (state.status == CampusAreasStatus.error &&
-                state.message != null) {
-              AppToast.show(
-                context: context,
-                type: AppToastType.error,
-                title: AppStrings.errorOccurred,
-                description: state.message!,
-              );
-              _cubit.clearMessage();
-            } else if (state.status == CampusAreasStatus.added) {
-              AppToast.show(
-                context: context,
-                type: AppToastType.success,
-                title: AppStrings.campusAreaAdded,
-                description: '',
-              );
-            } else if (state.status == CampusAreasStatus.updated) {
-              AppToast.show(
-                context: context,
-                type: AppToastType.success,
-                title: AppStrings.campusAreaUpdated,
-                description: '',
-              );
-            } else if (state.status == CampusAreasStatus.deleted) {
-              AppToast.show(
-                context: context,
-                type: AppToastType.success,
-                title: AppStrings.campusAreaDeleted,
-                description: '',
-              );
-            }
-          },
-          builder: (context, state) {
-            if (state.status == CampusAreasStatus.loading) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (state.campusAreas.isEmpty) {
-              return Center(child: Text(AppStrings.noCampusAreasFound).tr());
-            }
-
-            return Align(
-              alignment: Alignment.topCenter,
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(20.w),
-                child: DataTable(
-                  columns: [
-                    DataColumn(label: Text(AppStrings.name).tr()),
-                    DataColumn(label: Text(AppStrings.description).tr()),
-                    DataColumn(label: Text(AppStrings.floors).tr()),
-                    DataColumn(
-                      label: Text(AppStrings.actions).tr(),
-                      headingRowAlignment: MainAxisAlignment.center,
-                    ),
-                  ],
-                  rows:
-                      state.campusAreas.map((campusArea) {
-                        return DataRow(
-                          cells: [
-                            DataCell(Text(campusArea.name)),
-                            DataCell(Text(campusArea.description)),
-                            DataCell(
-                              Center(child: Text(campusArea.floors.toString())),
-                            ),
-                            DataCell(
-                              Row(
-                                children: [
-                                  IconButton(
-                                    tooltip: AppStrings.edit,
-                                    icon: const Icon(Icons.edit),
-                                    onPressed:
-                                        () => _showAddEditDialog(
-                                          context,
-                                          campusArea: campusArea,
-                                        ),
-                                  ),
-                                  IconButton(
-                                    tooltip: AppStrings.delete,
-                                    icon: const Icon(Icons.delete),
-                                    onPressed:
-                                        () => _showDeleteConfirmationDialog(
-                                          context,
-                                          campusArea,
-                                        ),
-                                  ),
-                                  // Send notification button
-                                  IconButton(
-                                    icon: Icon(Icons.send_rounded),
-                                    onPressed:
-                                        () => _SendBroadcastDialog.show(
-                                          context,
-                                          campusArea: campusArea,
-                                          cubit: _cubit,
-                                        ),
-                                    tooltip: AppStrings.sendNotification,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        );
-                      }).toList(),
+          actionsPadding: EdgeInsets.symmetric(horizontal: 80.w),
+          actions: [
+            FilledButton.icon(
+              onPressed: () => _showAddEditDialog(context),
+              style: ButtonStyle(
+                shape: WidgetStatePropertyAll(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16.r),
+                  ),
                 ),
               ),
-            );
-          },
+              icon: Icon(Icons.add, size: 18.sp),
+              label: Text(AppStrings.add, style: AppStyles.f18w400).tr(),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: BlocConsumer<CampusAreasCubit, CampusAreasState>(
+            listenWhen:
+                (_, current) => [
+                  CampusAreasStatus.error,
+                  CampusAreasStatus.added,
+                  CampusAreasStatus.updated,
+                  CampusAreasStatus.deleted,
+                ].contains(current.status),
+            listener: (context, state) {
+              if (state.status == CampusAreasStatus.error &&
+                  state.message != null &&
+                  state.message!.isNotEmpty) {
+                AppToast.show(
+                  context: context,
+                  type: AppToastType.error,
+                  description: state.message!,
+                );
+                _cubit.clearMessage();
+              } else if (state.status == CampusAreasStatus.added) {
+                AppToast.show(
+                  context: context,
+                  type: AppToastType.success,
+                  description: AppStrings.campusAreaAdded,
+                );
+              } else if (state.status == CampusAreasStatus.updated) {
+                AppToast.show(
+                  context: context,
+                  type: AppToastType.success,
+                  description: AppStrings.campusAreaUpdated,
+                );
+              } else if (state.status == CampusAreasStatus.deleted) {
+                AppToast.show(
+                  context: context,
+                  type: AppToastType.success,
+                  description: AppStrings.campusAreaDeleted,
+                );
+              }
+            },
+            builder: (context, state) {
+              if (state.status == CampusAreasStatus.loading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (state.campusAreas.isEmpty) {
+                return Center(child: Text(AppStrings.noCampusAreasFound).tr());
+              }
+
+              return Align(
+                alignment: Alignment.topCenter,
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.all(20.w),
+                  child: DataTable(
+                    columns: [
+                      DataColumn(label: Text(AppStrings.name).tr()),
+                      DataColumn(label: Text(AppStrings.description).tr()),
+                      DataColumn(label: Text(AppStrings.floors).tr()),
+                      DataColumn(
+                        label: Text(AppStrings.actions).tr(),
+                        headingRowAlignment: MainAxisAlignment.center,
+                      ),
+                    ],
+                    rows:
+                        state.campusAreas.map((campusArea) {
+                          return DataRow(
+                            cells: [
+                              DataCell(Text(campusArea.name)),
+                              DataCell(Text(campusArea.description)),
+                              DataCell(
+                                Center(
+                                  child: Text(campusArea.floors.toString()),
+                                ),
+                              ),
+                              DataCell(
+                                Row(
+                                  children: [
+                                    IconButton(
+                                      tooltip: AppStrings.edit,
+                                      icon: const Icon(Icons.edit),
+                                      onPressed:
+                                          () => _showAddEditDialog(
+                                            context,
+                                            campusArea: campusArea,
+                                          ),
+                                    ),
+                                    IconButton(
+                                      tooltip: AppStrings.delete,
+                                      icon: const Icon(Icons.delete),
+                                      onPressed:
+                                          () => _showDeleteConfirmationDialog(
+                                            context,
+                                            campusArea,
+                                          ),
+                                    ),
+                                    // Send notification button
+                                    IconButton(
+                                      icon: Icon(Icons.send_rounded),
+                                      onPressed:
+                                          () => _SendBroadcastDialog.show(
+                                            context,
+                                            campusArea: campusArea,
+                                            cubit: _cubit,
+                                          ),
+                                      tooltip: AppStrings.sendNotification,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          );
+                        }).toList(),
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -286,9 +294,13 @@ class _CampusAreasPageState extends State<CampusAreasPage> {
                               description: description,
                               floors: floors,
                             );
-                            _cubit.updateCampusArea(updatedCampusArea);
+                            _cubit.updateCampusArea(
+                              context,
+                              updatedArea: updatedCampusArea,
+                            );
                           } else {
                             _cubit.addCampusArea(
+                              context,
                               name: name,
                               description: description,
                               floors: floors,
@@ -335,7 +347,11 @@ class _CampusAreasPageState extends State<CampusAreasPage> {
                   },
                   builder: (context, state) {
                     return CustomMaterialButton(
-                      onPressed: () => _cubit.deleteCampusArea(campusArea.id),
+                      onPressed:
+                          () => _cubit.deleteCampusArea(
+                            context,
+                            campusAreaId: campusArea.id,
+                          ),
                       label: AppStrings.delete,
                       isLoading: state.status == CampusAreasStatus.submitting,
                     );

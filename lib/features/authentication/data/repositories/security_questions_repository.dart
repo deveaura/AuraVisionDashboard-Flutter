@@ -10,23 +10,6 @@ import '../models/security_questions/security_questions_model.dart';
 class SecurityQuestionsRepository {
   final _datasource = SecurityQuestionsDatasource();
 
-  ///
-  /// Returns instance of type `ForbiddenError` if a response with status code 403 is received
-  ///
-  TaskEither<Failure, bool> checkSecurityQuestions() {
-    return TaskEither.tryCatch(
-      () async {
-        return await _datasource.checkSecurityQuestions();
-      },
-      (error, stackTrace) {
-        if (error is! DioException) {
-          debugPrint("Error: $error \n StackTrace: $stackTrace");
-        }
-        return Failure.handleError(error);
-      },
-    );
-  }
-
   TaskEither<Failure, bool> setupSecurityQuestions({
     required List<AnswerModel> answers,
   }) {

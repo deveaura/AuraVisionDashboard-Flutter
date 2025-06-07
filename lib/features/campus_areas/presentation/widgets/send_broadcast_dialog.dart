@@ -77,6 +77,7 @@ class _SendBroadcastDialog extends StatelessWidget {
                 if (formKey.currentState?.saveAndValidate() ?? false) {
                   final values = formKey.currentState!.value;
                   context.read<CampusAreasCubit>().sendCampusBroadcast(
+                    context,
                     campusAreaId: campus.id,
                     title: values[AppStrings.title],
                     message: values[AppStrings.message],

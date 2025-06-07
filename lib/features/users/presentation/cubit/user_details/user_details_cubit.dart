@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../shared/data/models/image_model.dart';
@@ -12,24 +13,25 @@ import '../../../data/repositories/user_details_repository.dart';
 part 'user_details_state.dart';
 
 class UserDetailsCubit extends Cubit<UserDetailsState> {
-  UserDetailsCubit({required UserDetailsMode mode, required int? userId})
-    : super(UserDetailsState(mode: mode)) {
-    _init(userId);
-  }
+  UserDetailsCubit({required UserDetailsMode mode})
+    : super(UserDetailsState(mode: mode));
 
   final _repository = UserDetailsRepository();
   final _campusRepository = CampusAreasRepository();
 
-  void _init(int? userId) async {
+  void init(BuildContext context, {required int? userId}) async {
     emit(state.copyWith(status: UserDetailsStatus.loading));
     final campusResult = await _campusRepository.getCampusAreas().run();
     campusResult.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: UserDetailsStatus.error,
-          errorMessage: failure.toString(),
-        ),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(
+          state.copyWith(
+            status: UserDetailsStatus.error,
+            errorMessage: errorMessage,
+          ),
+        );
+      },
       (campusModel) {
         final campusAreas = campusModel.campusAreas;
         if (state.mode == UserDetailsMode.adding) {
@@ -40,7 +42,7 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
             ),
           );
         } else if (userId != null) {
-          _fetchUser(userId, campusAreas);
+          _fetchUser(context, userId: userId, campusAreas: campusAreas);
         } else {
           emit(
             state.copyWith(
@@ -53,15 +55,22 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
     );
   }
 
-  void _fetchUser(int userId, List<CampusAreaModel> campusAreas) async {
+  void _fetchUser(
+    BuildContext context, {
+    required int userId,
+    required List<CampusAreaModel> campusAreas,
+  }) async {
     final result = await _repository.getUser(id: userId).run();
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: UserDetailsStatus.error,
-          errorMessage: failure.toString(),
-        ),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(
+          state.copyWith(
+            status: UserDetailsStatus.error,
+            errorMessage: errorMessage,
+          ),
+        );
+      },
       (user) => emit(
         state.copyWith(
           status: UserDetailsStatus.loaded,
@@ -87,7 +96,8 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
     }
   }
 
-  Future<void> addUser({
+  Future<void> addUser(
+    BuildContext context, {
     required int roleId,
     required int campusAreaId,
     required String username,
@@ -118,18 +128,22 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
             )
             .run();
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: UserDetailsStatus.error,
-          errorMessage: failure.toString(),
-        ),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(
+          state.copyWith(
+            status: UserDetailsStatus.error,
+            errorMessage: errorMessage,
+          ),
+        );
+      },
       (user) =>
           emit(state.copyWith(status: UserDetailsStatus.success, user: user)),
     );
   }
 
-  Future<void> updateUser({
+  Future<void> updateUser(
+    BuildContext context, {
     required int userId,
     required String username,
     required int campusAreaId,
@@ -154,12 +168,15 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
             )
             .run();
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: UserDetailsStatus.error,
-          errorMessage: failure.toString(),
-        ),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(
+          state.copyWith(
+            status: UserDetailsStatus.error,
+            errorMessage: errorMessage,
+          ),
+        );
+      },
       (updatedUser) {
         emit(
           state.copyWith(status: UserDetailsStatus.success, user: updatedUser),
@@ -168,7 +185,8 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
     );
   }
 
-  Future<void> updateProfileImage({
+  Future<void> updateProfileImage(
+    BuildContext context, {
     required int userId,
     required Uint8List image,
   }) async {
@@ -178,12 +196,15 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
             .updateProfileImage(userId: userId, image: image)
             .run();
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: UserDetailsStatus.error,
-          errorMessage: failure.toString(),
-        ),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(
+          state.copyWith(
+            status: UserDetailsStatus.error,
+            errorMessage: errorMessage,
+          ),
+        );
+      },
       (url) {
         final updatedUser = state.user!.copyWith(
           profile: state.user!.profile.copyWith(image: ImageModel(url: url)),

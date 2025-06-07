@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import '../../../../../shared/data/models/tokens_model.dart';
+import '../../../../shared/data/models/tokens_model.dart';
 
 class RefreshTokenModel {
   final bool success;

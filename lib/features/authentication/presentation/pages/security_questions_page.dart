@@ -14,6 +14,7 @@ import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/custom_material_button.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
+import '../../../token_management/presentation/cubit/token_management_cubit.dart';
 import '../../data/models/security_questions/question_model.dart';
 import '../cubit/security_questions/security_questions_cubit.dart';
 
@@ -31,42 +32,49 @@ class _SecurityQuestionsPageState extends State<SecurityQuestionsPage> {
   void initState() {
     super.initState();
     cubit = BlocProvider.of<SecurityQuestionsCubit>(context);
-    cubit.loadQuestions();
+    cubit.init(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(AppStrings.setupSecurityQuestions).tr(),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: BlocConsumer<SecurityQuestionsCubit, SecurityQuestionsState>(
-          listener: (context, state) {
-            if (state.status == SecurityQuestionsStatus.success) {
-              context.goNamed(AppRoutes.home);
-            } else if (state.status == SecurityQuestionsStatus.error) {
-              AppToast.show(
-                context: context,
-                type: AppToastType.error,
-                title: AppStrings.errorOccurred,
-                description: state.message ?? '',
-              );
-            }
-          },
-          builder: (context, state) {
-            if (state.status == SecurityQuestionsStatus.loadingQuestions) {
-              return const LoadingDialog();
-            }
-            if (state.status == SecurityQuestionsStatus.error &&
-                state.questions.isEmpty) {
-              return Center(
-                child: Text(state.message ?? AppStrings.errorOccurred).tr(),
-              );
-            }
-            return _QuestionsForm();
-          },
+    return BlocListener<TokenManagementCubit, TokenManagementState>(
+      listener: (context, state) {
+        if (state is Authenticated &&
+            cubit.state.status == SecurityQuestionsStatus.error) {
+          cubit.init(context);
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(AppStrings.setupSecurityQuestions).tr(),
+          centerTitle: true,
+        ),
+        body: SafeArea(
+          child: BlocConsumer<SecurityQuestionsCubit, SecurityQuestionsState>(
+            listener: (context, state) {
+              if (state.status == SecurityQuestionsStatus.success) {
+                context.goNamed(AppRoutes.home);
+              } else if (state.status == SecurityQuestionsStatus.error) {
+                AppToast.show(
+                  context: context,
+                  type: AppToastType.error,
+                  description: state.message ?? '',
+                );
+              }
+            },
+            builder: (context, state) {
+              if (state.status == SecurityQuestionsStatus.loadingQuestions) {
+                return const LoadingDialog();
+              }
+              if (state.status == SecurityQuestionsStatus.error &&
+                  state.questions.isEmpty) {
+                return Center(
+                  child: Text(state.message ?? AppStrings.errorOccurred).tr(),
+                );
+              }
+              return _QuestionsForm();
+            },
+          ),
         ),
       ),
     );
@@ -111,7 +119,7 @@ class _QuestionsForm extends StatelessWidget {
                 }),
                 10.verticalSpace,
                 CustomMaterialButton(
-                  onPressed: cubit.submitAnswers,
+                  onPressed: () => cubit.submitAnswers(context),
                   height: 56,
                   borderRadius: 12.r,
                   label: AppStrings.submit,

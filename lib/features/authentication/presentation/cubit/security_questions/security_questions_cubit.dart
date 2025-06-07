@@ -15,16 +15,23 @@ class SecurityQuestionsCubit extends Cubit<SecurityQuestionsState> {
   final _repository = SecurityQuestionsRepository();
   final formKey = GlobalKey<FormBuilderState>();
 
-  Future<void> loadQuestions() async {
+  Future<void> init(BuildContext context) async {
+    await loadQuestions(context);
+  }
+
+  Future<void> loadQuestions(BuildContext context) async {
     emit(state.copyWith(status: SecurityQuestionsStatus.loadingQuestions));
     final result = await _repository.getAvailableSecurityQuestions().run();
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: SecurityQuestionsStatus.error,
-          message: failure.toString(),
-        ),
-      ),
+      (failure) {
+        final errorMessage = failure.resolve(context);
+        emit(
+          state.copyWith(
+            status: SecurityQuestionsStatus.error,
+            message: errorMessage,
+          ),
+        );
+      },
       (model) => emit(
         state.copyWith(
           status: SecurityQuestionsStatus.questionsLoaded,
@@ -40,7 +47,7 @@ class SecurityQuestionsCubit extends Cubit<SecurityQuestionsState> {
     emit(state.copyWith(selectedQuestions: updated));
   }
 
-  Future<void> submitAnswers() async {
+  Future<void> submitAnswers(BuildContext context) async {
     if (!(formKey.currentState?.saveAndValidate() ?? false)) return;
     emit(state.copyWith(status: SecurityQuestionsStatus.submittingAnswers));
     final values = formKey.currentState!.value;
@@ -55,10 +62,11 @@ class SecurityQuestionsCubit extends Cubit<SecurityQuestionsState> {
         await _repository.setupSecurityQuestions(answers: answers).run();
     result.fold(
       (failure) {
+        final errorMessage = failure.resolve(context);
         emit(
           state.copyWith(
             status: SecurityQuestionsStatus.error,
-            message: failure.toString(),
+            message: errorMessage,
           ),
         );
       },

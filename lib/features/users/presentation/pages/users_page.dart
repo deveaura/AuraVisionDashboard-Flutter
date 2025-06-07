@@ -18,6 +18,7 @@ import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../../shared/presentation/widgets/network_image_preview.dart';
 import '../../../campus_areas/data/models/campus_area_model.dart';
+import '../../../token_management/presentation/cubit/token_management_cubit.dart';
 import '../../data/enums/user_role_enum.dart';
 import '../../data/models/user_model.dart';
 import '../cubit/users/users_cubit.dart';
@@ -42,6 +43,7 @@ class _UsersPageState extends State<UsersPage> {
     super.initState();
     _cubit = BlocProvider.of<UsersCubit>(context);
     _scrollController.addListener(_onScroll);
+    _cubit.init(context);
   }
 
   @override
@@ -57,252 +59,263 @@ class _UsersPageState extends State<UsersPage> {
             _scrollController.position.maxScrollExtent - 200 &&
         _cubit.state.status != UsersStatus.loadingMore &&
         _cubit.state.usersModel?.nextPageUrl != null) {
-      _cubit.fetchNextPage();
+      _cubit.fetchNextPage(context);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Padding(
-          padding: EdgeInsetsDirectional.only(start: 40.w),
-          child: Text(AppStrings.users, style: AppStyles.f20w700).tr(),
+    return BlocListener<TokenManagementCubit, TokenManagementState>(
+      listener: (context, state) {
+        if (state is Authenticated &&
+            (_cubit.state.status == UsersStatus.error ||
+                _cubit.state.campusAreasStatus == CampusAreasStatus.error)) {
+          _cubit.init(context);
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Padding(
+            padding: EdgeInsetsDirectional.only(start: 40.w),
+            child: Text(AppStrings.users, style: AppStyles.f20w700).tr(),
+          ),
+          actionsPadding: EdgeInsets.symmetric(horizontal: 80.w),
+          actions: [
+            _buildCampusAreaDropdown(),
+            10.horizontalSpace,
+            _buildRoleDropdown(),
+            10.horizontalSpace,
+            SizedBox(
+              width: 250.w,
+              child: TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: 15.sp,
+                    horizontal: 10.sp,
+                  ),
+                  hintText: AppStrings.search.tr(),
+                  prefixIcon: Icon(Icons.search),
+                  isDense: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                    borderSide: BorderSide.none,
+                  ),
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                ),
+                onChanged: (value) {
+                  if (_debounce?.isActive ?? false) _debounce!.cancel();
+                  _debounce = Timer(const Duration(milliseconds: 750), () {
+                    _cubit.updateSearchQuery(context, query: value.trim());
+                  });
+                },
+              ),
+            ),
+            10.horizontalSpace,
+            FilledButton.icon(
+              onPressed:
+                  () => context.goNamed(
+                    AppRoutes.userDetails,
+                    queryParameters: {'mode': 'adding'},
+                  ),
+              style: ButtonStyle(
+                padding: WidgetStatePropertyAll(EdgeInsets.all(15.sp)),
+                shape: WidgetStatePropertyAll(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16.r),
+                  ),
+                ),
+              ),
+              icon: Icon(Icons.add, size: 18.sp),
+              label: Text(AppStrings.addUser, style: AppStyles.f18w400).tr(),
+            ),
+          ],
         ),
-        actionsPadding: EdgeInsets.symmetric(horizontal: 80.w),
-        actions: [
-          _buildCampusAreaDropdown(),
-          10.horizontalSpace,
-          _buildRoleDropdown(),
-          10.horizontalSpace,
-          SizedBox(
-            width: 250.w,
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: 15.sp,
-                  horizontal: 10.sp,
-                ),
-                hintText: AppStrings.search.tr(),
-                prefixIcon: Icon(Icons.search),
-                isDense: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12.r),
-                  borderSide: BorderSide.none,
-                ),
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-              ),
-              onChanged: (value) {
-                if (_debounce?.isActive ?? false) _debounce!.cancel();
-                _debounce = Timer(const Duration(milliseconds: 750), () {
-                  _cubit.updateSearchQuery(value.trim());
-                });
-              },
-            ),
-          ),
-          10.horizontalSpace,
-          FilledButton.icon(
-            onPressed:
-                () => context.goNamed(
-                  AppRoutes.userDetails,
-                  queryParameters: {'mode': 'adding'},
-                ),
-            style: ButtonStyle(
-              padding: WidgetStatePropertyAll(EdgeInsets.all(15.sp)),
-              shape: WidgetStatePropertyAll(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
-              ),
-            ),
-            icon: Icon(Icons.add, size: 18.sp),
-            label: Text(AppStrings.addUser, style: AppStyles.f18w400).tr(),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: BlocConsumer<UsersCubit, UsersState>(
-          listenWhen:
-              (_, current) => [
-                UsersStatus.error,
-                UsersStatus.passwordChanged,
-                UsersStatus.statusChanged,
-              ].contains(current.status),
-          listener: (context, state) {
-            if (state.status == UsersStatus.error && state.message != null) {
-              AppToast.show(
-                context: context,
-                type: AppToastType.error,
-                title: AppStrings.errorOccurred,
-                description: state.message!,
-              );
-            } else if (state.status == UsersStatus.passwordChanged) {
-              AppToast.show(
-                context: context,
-                type: AppToastType.success,
-                description: AppStrings.passwordChangedSuccess,
-              );
-            } else if (state.status == UsersStatus.statusChanged) {
-              AppToast.show(
-                context: context,
-                type: AppToastType.success,
-                description: AppStrings.userStatusUpdated,
-              );
-            }
-          },
-          builder: (context, state) {
-            if (state.status == UsersStatus.loading) {
-              return LoadingDialog();
-            }
-            if (state.usersModel?.userModels.isEmpty ?? true) {
-              return Center(
-                child:
-                    Text(
-                      AppStrings.noUsersFound,
-                      style: AppStyles.f20w400,
-                    ).tr(),
-              );
-            }
-            return Align(
-              alignment: Alignment.topCenter,
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                padding: EdgeInsets.all(20.w),
-                child: DataTable(
-                  columns: [
-                    DataColumn(label: Text(AppStrings.image).tr()),
-                    DataColumn(label: Text(AppStrings.username).tr()),
-                    DataColumn(label: Text(AppStrings.fullName).tr()),
-                    DataColumn(label: Text(AppStrings.role).tr()),
-                    DataColumn(label: Text(AppStrings.campusArea).tr()),
-                    DataColumn(label: Text(AppStrings.phoneNumber).tr()),
-                    DataColumn(label: Text(AppStrings.status).tr()),
-                    DataColumn(
-                      label: Text(AppStrings.actions).tr(),
-                      headingRowAlignment: MainAxisAlignment.center,
-                    ),
-                  ],
-                  rows:
-                      state.usersModel!.userModels.map((user) {
-                        return DataRow(
-                          cells: [
-                            DataCell(
-                              Container(
-                                clipBehavior: Clip.antiAlias,
-                                margin: EdgeInsets.all(2.r),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                ),
-                                child: NetworkImagePreview(
-                                  imageUrl:
-                                      '${ApiUrls.baseApiUrl}${user.profile.image.url}',
-                                  width: 50.r,
-                                  height: 50.r,
-                                  fit: BoxFit.cover,
+        body: SafeArea(
+          child: BlocConsumer<UsersCubit, UsersState>(
+            listenWhen:
+                (_, current) => [
+                  UsersStatus.error,
+                  UsersStatus.passwordChanged,
+                  UsersStatus.statusChanged,
+                ].contains(current.status),
+            listener: (context, state) {
+              if (state.status == UsersStatus.error &&
+                  state.message != null &&
+                  state.message!.isNotEmpty) {
+                AppToast.show(
+                  context: context,
+                  type: AppToastType.error,
+                  description: state.message!,
+                );
+              } else if (state.status == UsersStatus.passwordChanged) {
+                AppToast.show(
+                  context: context,
+                  type: AppToastType.success,
+                  description: AppStrings.passwordChangedSuccess,
+                );
+              } else if (state.status == UsersStatus.statusChanged) {
+                AppToast.show(
+                  context: context,
+                  type: AppToastType.success,
+                  description: AppStrings.userStatusUpdated,
+                );
+              }
+            },
+            builder: (context, state) {
+              if (state.status == UsersStatus.loading ||
+                  state.campusAreasStatus == CampusAreasStatus.loading) {
+                return LoadingDialog();
+              }
+              if (state.usersModel?.userModels.isEmpty ?? true) {
+                return Center(
+                  child:
+                      Text(
+                        AppStrings.noUsersFound,
+                        style: AppStyles.f20w400,
+                      ).tr(),
+                );
+              }
+              return Align(
+                alignment: Alignment.topCenter,
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  padding: EdgeInsets.all(20.w),
+                  child: DataTable(
+                    columns: [
+                      DataColumn(label: Text(AppStrings.image).tr()),
+                      DataColumn(label: Text(AppStrings.username).tr()),
+                      DataColumn(label: Text(AppStrings.fullName).tr()),
+                      DataColumn(label: Text(AppStrings.role).tr()),
+                      DataColumn(label: Text(AppStrings.campusArea).tr()),
+                      DataColumn(label: Text(AppStrings.phoneNumber).tr()),
+                      DataColumn(label: Text(AppStrings.status).tr()),
+                      DataColumn(
+                        label: Text(AppStrings.actions).tr(),
+                        headingRowAlignment: MainAxisAlignment.center,
+                      ),
+                    ],
+                    rows:
+                        state.usersModel!.userModels.map((user) {
+                          return DataRow(
+                            cells: [
+                              DataCell(
+                                Container(
+                                  clipBehavior: Clip.antiAlias,
+                                  margin: EdgeInsets.all(2.r),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: NetworkImagePreview(
+                                    imageUrl:
+                                        '${ApiUrls.baseApiUrl}${user.profile.image.url}',
+                                    width: 50.r,
+                                    height: 50.r,
+                                    fit: BoxFit.cover,
+                                  ),
                                 ),
                               ),
-                            ),
-                            DataCell(Text(user.username)),
-                            DataCell(
-                              Text(
-                                '${user.profile.firstName} ${user.profile.lastName}',
+                              DataCell(Text(user.username)),
+                              DataCell(
+                                Text(
+                                  '${user.profile.firstName} ${user.profile.lastName}',
+                                ),
                               ),
-                            ),
-                            DataCell(
-                              Text(
-                                UserRole.values
-                                    .firstWhere((r) => r.id == user.roleId)
-                                    .name,
+                              DataCell(
+                                Text(
+                                  UserRole.values
+                                      .firstWhere((r) => r.id == user.roleId)
+                                      .name,
+                                ),
                               ),
-                            ),
-                            DataCell(Text(user.campusArea.name)),
-                            DataCell(Text(user.profile.phoneNumber)),
-                            DataCell(
-                              Text(
-                                (user.status)
-                                    ? AppStrings.enabled
-                                    : AppStrings.disabled,
+                              DataCell(Text(user.campusArea.name)),
+                              DataCell(Text(user.profile.phoneNumber)),
+                              DataCell(
+                                Text(
+                                  (user.status)
+                                      ? AppStrings.enabled
+                                      : AppStrings.disabled,
+                                ),
                               ),
-                            ),
-                            DataCell(
-                              Row(
-                                children: [
-                                  // View details button
-                                  IconButton(
-                                    icon: Icon(Icons.visibility),
-                                    onPressed:
-                                        () => context.goNamed(
-                                          AppRoutes.userDetails,
-                                          queryParameters: {
-                                            'mode': 'viewing',
-                                            'user_id': '${user.id}',
-                                          },
-                                        ),
-                                    tooltip: AppStrings.viewDetails,
-                                  ),
-                                  // Edit button
-                                  IconButton(
-                                    icon: Icon(Icons.edit),
-                                    onPressed:
-                                        () => context.goNamed(
-                                          AppRoutes.userDetails,
-                                          queryParameters: {
-                                            'mode': 'editing',
-                                            'user_id': '${user.id}',
-                                          },
-                                        ),
-                                    tooltip: AppStrings.edit,
-                                  ),
-                                  // Password button
-                                  IconButton(
-                                    icon: Icon(Icons.lock),
-                                    onPressed:
-                                        () => _showChangePasswordDialog(
-                                          context,
-                                          user,
-                                        ),
-                                    tooltip: AppStrings.changePassword,
-                                  ),
-                                  // Status button
-                                  IconButton(
-                                    icon: Icon(
-                                      (user.status)
-                                          ? Icons.block
-                                          : Icons.check_circle,
+                              DataCell(
+                                Row(
+                                  children: [
+                                    // View details button
+                                    IconButton(
+                                      icon: Icon(Icons.visibility),
+                                      onPressed:
+                                          () => context.goNamed(
+                                            AppRoutes.userDetails,
+                                            queryParameters: {
+                                              'mode': 'viewing',
+                                              'user_id': '${user.id}',
+                                            },
+                                          ),
+                                      tooltip: AppStrings.viewDetails,
                                     ),
-                                    onPressed:
-                                        () => _showStatusChangeDialog(
-                                          context,
-                                          user,
-                                        ),
-                                    tooltip:
+                                    // Edit button
+                                    IconButton(
+                                      icon: Icon(Icons.edit),
+                                      onPressed:
+                                          () => context.goNamed(
+                                            AppRoutes.userDetails,
+                                            queryParameters: {
+                                              'mode': 'editing',
+                                              'user_id': '${user.id}',
+                                            },
+                                          ),
+                                      tooltip: AppStrings.edit,
+                                    ),
+                                    // Password button
+                                    IconButton(
+                                      icon: Icon(Icons.lock),
+                                      onPressed:
+                                          () => _showChangePasswordDialog(
+                                            context,
+                                            user,
+                                          ),
+                                      tooltip: AppStrings.changePassword,
+                                    ),
+                                    // Status button
+                                    IconButton(
+                                      icon: Icon(
                                         (user.status)
-                                            ? AppStrings.disable
-                                            : AppStrings.enable,
-                                  ),
-                                  // Send notification button
-                                  IconButton(
-                                    icon: Icon(Icons.send_rounded),
-                                    onPressed:
-                                        () => _SendNotificationDialog.show(
-                                          context,
-                                          user: user,
-                                          cubit: _cubit,
-                                        ),
-                                    tooltip: AppStrings.sendNotification,
-                                  ),
-                                ],
+                                            ? Icons.block
+                                            : Icons.check_circle,
+                                      ),
+                                      onPressed:
+                                          () => _showStatusChangeDialog(
+                                            context,
+                                            user,
+                                          ),
+                                      tooltip:
+                                          (user.status)
+                                              ? AppStrings.disable
+                                              : AppStrings.enable,
+                                    ),
+                                    // Send notification button
+                                    IconButton(
+                                      icon: Icon(Icons.send_rounded),
+                                      onPressed:
+                                          () => _SendNotificationDialog.show(
+                                            context,
+                                            user: user,
+                                            cubit: _cubit,
+                                          ),
+                                      tooltip: AppStrings.sendNotification,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
-                        );
-                      }).toList(),
+                            ],
+                          );
+                        }).toList(),
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -338,7 +351,7 @@ class _UsersPageState extends State<UsersPage> {
               ),
             ],
             onChanged: (campusArea) {
-              _cubit.changeSelectedCampusArea(campusArea);
+              _cubit.changeSelectedCampusArea(context, campusArea: campusArea);
             },
             dropdownColor: Theme.of(context).colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(16.r),
@@ -370,7 +383,7 @@ class _UsersPageState extends State<UsersPage> {
               ),
             ],
             onChanged: (role) {
-              _cubit.changeSelectedRole(role);
+              _cubit.changeSelectedRole(context, role: role);
             },
             dropdownColor: Theme.of(context).colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(16.r),
@@ -455,6 +468,7 @@ class _UsersPageState extends State<UsersPage> {
                     onPressed: () {
                       if (formKey.currentState?.saveAndValidate() ?? false) {
                         _cubit.resetUserPassword(
+                          context,
                           userId: user.id,
                           password: passwordController.text,
                           passwordConfirmation: confirmPasswordController.text,
@@ -508,6 +522,7 @@ class _UsersPageState extends State<UsersPage> {
                     label: user.status ? AppStrings.disable : AppStrings.enable,
                     onPressed:
                         () => _cubit.updateUserStatus(
+                          context,
                           userId: user.id,
                           isActive: !user.status,
                         ),

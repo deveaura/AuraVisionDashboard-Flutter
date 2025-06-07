@@ -1,16 +1,16 @@
-part of 'splash_cubit.dart';
+part of 'token_management_cubit.dart';
 
 @immutable
-sealed class SplashState extends Equatable {
+sealed class TokenManagementState extends Equatable {
   @override
   List<Object> get props => [];
 }
 
-final class SplashInitial extends SplashState {}
+final class InitialState extends TokenManagementState {}
 
-final class NoServerConnection extends SplashState {}
+final class NoServerConnection extends TokenManagementState {}
 
-final class ServerConnected extends SplashState {
+final class ServerConnected extends TokenManagementState {
   final DateTime timestamp;
 
   ServerConnected({required this.timestamp});
@@ -19,11 +19,11 @@ final class ServerConnected extends SplashState {
   List<Object> get props => [timestamp, ...super.props];
 }
 
-final class SecurityQuestionsSetupRequired extends SplashState {}
+final class SecurityQuestionsSetupRequired extends TokenManagementState {}
 
-final class CheckedSecurityQuestions extends SplashState {}
+final class CheckedSecurityQuestions extends TokenManagementState {}
 
-final class TokenRefreshRequired extends SplashState {
+final class TokenRefreshRequired extends TokenManagementState {
   final String currentRefreshToken;
 
   TokenRefreshRequired({required this.currentRefreshToken});
@@ -32,20 +32,18 @@ final class TokenRefreshRequired extends SplashState {
   List<Object> get props => [currentRefreshToken, ...super.props];
 }
 
-final class AuthorizationGranted extends SplashState {}
-
-final class LoginRequired extends SplashState {}
-
-final class TokensRefreshed extends SplashState {
+final class Authenticated extends TokenManagementState {
   final TokensModel tokensModel;
 
-  TokensRefreshed(this.tokensModel);
+  Authenticated(this.tokensModel);
 
   @override
   List<Object> get props => [tokensModel, ...super.props];
 }
 
-final class TokenRefreshFailed extends SplashState {
+final class LoginRequired extends TokenManagementState {}
+
+final class TokenRefreshFailed extends TokenManagementState {
   final String message;
 
   TokenRefreshFailed(this.message);
@@ -54,7 +52,7 @@ final class TokenRefreshFailed extends SplashState {
   List<Object> get props => [message, ...super.props];
 }
 
-final class FormatError extends SplashState {
+final class FormatError extends TokenManagementState {
   final String message;
 
   FormatError(this.message);

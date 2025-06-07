@@ -1,14 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../shared/data/models/channels_credentials_model.dart';
-import '../../shared/data/models/tokens_model.dart';
-import '../constants/app_routes.dart';
+import '../../features/token_management/presentation/widgets/token_management_widget.dart';
 import '../constants/app_strings.dart';
-import 'globals.dart';
 
 sealed class Failure {
   const Failure();
@@ -75,16 +70,16 @@ sealed class Failure {
     return const UnexpectedError();
   }
 
-  Future<void> resolveUnauthorizedFailure(BuildContext context) async {
-    if (this is UnauthorizedError) {
-      if (!getIt.isRegistered<TokensModel>()) {
-        await getIt.unregister<TokensModel>();
-      }
-      if (!getIt.isRegistered<ChannelsCredentialsModel>()) {
-        await getIt.unregister<ChannelsCredentialsModel>();
-      }
-      await getIt.get<FlutterSecureStorage>().deleteAll();
-      if (context.mounted) context.goNamed(AppRoutes.splashScreen);
+  /// If [Failure] is of type [UnauthorizedError] or [NetworkError], this method
+  /// shows `CheckAuthorizationWidget` dialog for checking the network status and
+  /// refreshing the access token. Then, it returns an empty `String`. Otherwise,
+  /// [Failure] gets returned as a `String`.
+  String resolve(BuildContext context) {
+    if (this is UnauthorizedError || this is NetworkError) {
+      TokenManagementWidget.show(context);
+      return "";
+    } else {
+      return toString();
     }
   }
 }

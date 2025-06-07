@@ -52,16 +52,16 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               AppToast.show(
                 context: context,
                 type: AppToastType.success,
-                title: AppStrings.passwordResetSuccess,
-                description: '',
+                description: AppStrings.passwordResetSuccess,
               );
               context.goNamed(AppRoutes.login);
-            } else if (state.status == ForgotPasswordStatus.error) {
+            } else if (state.status == ForgotPasswordStatus.error &&
+                state.message != null &&
+                state.message!.isNotEmpty) {
               AppToast.show(
                 context: context,
                 type: AppToastType.error,
-                title: AppStrings.errorOccurred,
-                description: state.message ?? '',
+                description: state.message!,
               );
             }
           },
@@ -104,12 +104,12 @@ class _UsernameForm extends StatelessWidget {
                   validator: FormBuilderValidators.required(
                     errorText: AppStrings.errorEmpty.tr(),
                   ),
-                  onSubmitted: (value) => cubit.loadUserQuestions(),
+                  onSubmitted: (value) => cubit.loadUserQuestions(context),
                 ),
               ),
               20.verticalSpace,
               CustomMaterialButton(
-                onPressed: cubit.loadUserQuestions,
+                onPressed: () => cubit.loadUserQuestions(context),
                 label: AppStrings.next,
               ),
             ],
@@ -232,14 +232,14 @@ class _QuestionsFormState extends State<_QuestionsForm> {
                         textInputAction: TextInputAction.done,
                         validator: cubit.confirmPasswordValidator,
                         onSubmitted: (_) {
-                          cubit.submitAnswers();
+                          cubit.submitAnswers(context);
                         },
                       ),
 
                       40.verticalSpace,
 
                       CustomMaterialButton(
-                        onPressed: cubit.submitAnswers,
+                        onPressed: () => cubit.submitAnswers(context),
                         label: AppStrings.resetPassword,
                         isLoading:
                             widget.state.status ==

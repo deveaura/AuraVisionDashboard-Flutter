@@ -1,11 +1,13 @@
+import 'package:flutter/src/widgets/basic.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/authentication/authentication.dart';
-import '../../features/authentication/data/repositories/security_questions_repository.dart';
 import '../../features/cameras/cameras.dart';
 import '../../features/campus_areas/campus_areas.dart';
+import '../../features/token_management/token_management.dart';
+import '../../features/token_management/data/repositories/token_management_repository.dart';
 import '../../features/home/home.dart';
 import '../../features/users/users.dart';
 import '../constants/app_preferences.dart';
@@ -23,10 +25,7 @@ class AppRouter {
         path: '/${AppRoutes.splashScreen}',
         name: AppRoutes.splashScreen,
         builder: (context, state) {
-          return BlocProvider(
-            create: (context) => SplashCubit(),
-            child: const SplashScreenPage(),
-          );
+          return const TokenManagementWidget();
         },
       ),
       GoRoute(
@@ -61,7 +60,7 @@ class AppRouter {
           ),
         ),
         redirect: (context, state) async {
-          final repo = SecurityQuestionsRepository();
+          final repo = TokenManagementRepository();
           final result = await repo.checkSecurityQuestions().run();
           return result.fold(
             (failure) => null,
@@ -94,8 +93,8 @@ class AppRouter {
                 pageBuilder:
                     (context, state) => TransitionFactory.fadeTransitionPage(
                       state: state,
-                      child: BlocProvider(
-                        create: (context) {
+                      child: Builder(
+                        builder: (context) {
                           final parameters = state.uri.queryParameters;
                           final userIdStr = parameters['user_id'];
                           final modeStr = parameters['mode'];
@@ -109,12 +108,13 @@ class AppRouter {
                           } else {
                             throw Exception('Invalid mode');
                           }
-                          return UserDetailsCubit(
-                            mode: mode,
-                            userId: int.tryParse(userIdStr ?? ""),
+                          return BlocProvider(
+                            create: (context) => UserDetailsCubit(mode: mode),
+                            child: UserDetailsPage(
+                              userId: int.tryParse(userIdStr ?? ""),
+                            ),
                           );
                         },
-                        child: const UserDetailsPage(),
                       ),
                     ),
                 redirect: (context, state) {

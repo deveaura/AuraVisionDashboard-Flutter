@@ -77,6 +77,7 @@ class _SendNotificationDialog extends StatelessWidget {
                 if (formKey.currentState?.saveAndValidate() ?? false) {
                   final values = formKey.currentState!.value;
                   context.read<UsersCubit>().sendUserNotification(
+                    context,
                     userId: user.id,
                     title: values[AppStrings.title],
                     message: values[AppStrings.message],

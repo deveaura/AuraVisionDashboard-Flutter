@@ -5,19 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../../../../../core/constants/app_preferences.dart';
-import '../../../../../core/utilities/globals.dart';
-import '../../../../../shared/data/models/tokens_model.dart';
-import '../../../data/repositories/auth_repository.dart';
-import '../../../data/repositories/security_questions_repository.dart';
+import '../../../../core/constants/app_preferences.dart';
+import '../../../../core/utilities/globals.dart';
+import '../../../../shared/data/models/channels_credentials_model.dart';
+import '../../../../shared/data/models/tokens_model.dart';
+import '../../data/repositories/token_management_repository.dart';
 
-part 'splash_state.dart';
+part 'token_management_state.dart';
 
-class SplashCubit extends Cubit<SplashState> {
-  SplashCubit() : super(SplashInitial());
+class TokenManagementCubit extends Cubit<TokenManagementState> {
+  TokenManagementCubit() : super(InitialState());
 
-  final _repository = AuthRepository();
-  final _securityRepository = SecurityQuestionsRepository();
+  final _repository = TokenManagementRepository();
   final _storage = getIt.get<FlutterSecureStorage>();
 
   /// Start calling the first method required for setting up the app
@@ -48,7 +47,7 @@ class SplashCubit extends Cubit<SplashState> {
       key: EncryptedPreferences.pusher,
     );
     if (!isTokensDataSaved || !isPusherDataSaved) {
-      emit(LoginRequired());
+      await _resolveUnauthorized();
       return;
     }
 
@@ -65,7 +64,7 @@ class SplashCubit extends Cubit<SplashState> {
         key: EncryptedPreferences.tokens,
         value: tokensModel.toJson(),
       );
-      emit(AuthorizationGranted());
+      emit(Authenticated(tokensModel));
       return;
     }
 
@@ -76,7 +75,7 @@ class SplashCubit extends Cubit<SplashState> {
     );
 
     if (isRefreshExpired) {
-      emit(LoginRequired());
+      _resolveUnauthorized();
     } else {
       emit(TokenRefreshRequired(currentRefreshToken: tokensModel.refreshToken));
     }
@@ -125,13 +124,13 @@ class SplashCubit extends Cubit<SplashState> {
           key: EncryptedPreferences.tokens,
           value: model.data.toJson(),
         );
-        emit(AuthorizationGranted());
+        emit(Authenticated(model.data));
       },
     );
   }
 
   Future<void> checkSecurityQuestionsApi() async {
-    final result = await _securityRepository.checkSecurityQuestions().run();
+    final result = await _repository.checkSecurityQuestions().run();
     result.fold(
       (failure) {
         emit(SecurityQuestionsSetupRequired());
@@ -140,5 +139,16 @@ class SplashCubit extends Cubit<SplashState> {
         emit(CheckedSecurityQuestions());
       },
     );
+  }
+
+  Future<void> _resolveUnauthorized() async {
+    if (!getIt.isRegistered<TokensModel>()) {
+      await getIt.unregister<TokensModel>();
+    }
+    if (!getIt.isRegistered<ChannelsCredentialsModel>()) {
+      await getIt.unregister<ChannelsCredentialsModel>();
+    }
+    await getIt.get<FlutterSecureStorage>().deleteAll();
+    emit(LoginRequired());
   }
 }

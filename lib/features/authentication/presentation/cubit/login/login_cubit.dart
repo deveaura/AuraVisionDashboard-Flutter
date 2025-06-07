@@ -11,8 +11,8 @@ import '../../../../../core/utilities/failure.dart';
 import '../../../../../core/utilities/globals.dart';
 import '../../../../../shared/data/models/tokens_model.dart';
 import '../../../../../shared/data/models/channels_credentials_model.dart';
+import '../../../../token_management/data/repositories/token_management_repository.dart';
 import '../../../data/repositories/auth_repository.dart';
-import '../../../data/repositories/security_questions_repository.dart';
 
 part 'login_state.dart';
 
@@ -20,7 +20,7 @@ class LoginCubit extends Cubit<LoginState> {
   LoginCubit() : super(LoginState(LoginStatus.initial));
 
   final _repository = AuthRepository();
-  final _questionsRepository = SecurityQuestionsRepository();
+  final _authorizationRepository = TokenManagementRepository();
   final _storage = getIt.get<FlutterSecureStorage>();
 
   final formKey = GlobalKey<FormBuilderState>();
@@ -78,7 +78,8 @@ class LoginCubit extends Cubit<LoginState> {
 
   Future<void> checkSecurityQuestionsApi() async {
     emit(state.copyWith(status: LoginStatus.loading));
-    final result = await _questionsRepository.checkSecurityQuestions().run();
+    final result =
+        await _authorizationRepository.checkSecurityQuestions().run();
     result.fold(
       (failure) {
         emit(
