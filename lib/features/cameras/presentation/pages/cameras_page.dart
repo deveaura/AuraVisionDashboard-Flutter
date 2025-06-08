@@ -240,7 +240,12 @@ class _CamerasPageState extends State<CamerasPage> {
                     .map(
                       (campus) => DropdownMenuItem(
                         value: campus,
-                        child: Text(campus.name),
+                        child: Text(
+                          campus.name,
+                          style: AppStyles.f14w400.copyWith(
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ),
                       ),
                     )
                     .toList(),
@@ -634,7 +639,9 @@ class _CameraGridItem extends StatelessWidget {
                   padding: EdgeInsets.all(8.w),
                   child: Text(
                     camera.name,
-                    style: AppStyles.f16w600,
+                    style: AppStyles.f16w600.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

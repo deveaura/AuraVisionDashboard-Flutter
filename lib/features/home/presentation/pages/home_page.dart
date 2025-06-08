@@ -14,6 +14,7 @@ import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../cameras/presentation/pages/cameras_page.dart';
 import '../../../campus_areas/presentation/pages/campus_areas_page.dart';
+import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../token_management/presentation/cubit/token_management_cubit.dart';
 import '../../../users/presentation/pages/users_page.dart';
 import '../../../violations/presentation/pages/violations_page.dart';
@@ -210,7 +211,7 @@ class _HomePageState extends State<HomePage> {
                         style: TextStyle(fontSize: 16.sp),
                       ),
                       onTap: () {
-                        // Show settings pop-up dialog
+                        SettingsPage.show(context);
                       },
                     ),
                   ],

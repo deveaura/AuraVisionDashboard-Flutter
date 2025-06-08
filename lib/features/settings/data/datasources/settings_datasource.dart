@@ -3,12 +3,13 @@ import '../../../../core/services/api_service.dart';
 import '../../../../core/utilities/globals.dart';
 
 class SettingsDatasource {
-  Future<bool> changePassword(
+  Future<bool> resetUserPassword(
+    int userId,
     String password,
     String passwordConfirmation,
   ) async {
-    final result = await ApiService.put(
-      url: ApiUrls.changeMyPassword,
+    final result = await ApiService.patch(
+      url: ApiUrls.resetUserPassword(userId),
       authToken: (await getAuthTokens()).accessToken,
       data: {
         "password": password,

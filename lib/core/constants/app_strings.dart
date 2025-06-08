@@ -4,6 +4,14 @@
 class AppStrings {
   static const submit = "Submit";
 
+  // Settings
+  static const theme = "Theme";
+  static const appLanguage = "App Language";
+  static const arabic = "Arabic";
+  static const english = "English";
+  static const darkTheme = "Dark";
+  static const lightTheme = "Light";
+
   // User add/details
   static const userDetails = "User Details";
   static const operationSuccessful = "Operation executed successfully";
