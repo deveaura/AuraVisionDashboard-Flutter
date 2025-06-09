@@ -29,6 +29,7 @@ class AppStrings {
   static const exportToExcel = "Export to excel";
   static const resetAndRefresh = "Reset & Refresh";
   static const noDataToExport = "No data to be exported";
+  static const studentsInvolved = "Students Involved";
 
   // Settings
   static const theme = "Theme";
