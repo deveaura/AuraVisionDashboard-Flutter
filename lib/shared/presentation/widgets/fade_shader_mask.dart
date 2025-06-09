@@ -4,11 +4,13 @@ class FadeShaderMask extends StatelessWidget {
   final Widget child;
   final TileMode tileMode;
   final Axis scrollDirection;
+  final List<double>? stops;
   const FadeShaderMask({
     super.key,
     required this.child,
     this.tileMode = TileMode.clamp,
     this.scrollDirection = Axis.vertical,
+    this.stops,
   });
 
   @override
@@ -26,7 +28,7 @@ class FadeShaderMask extends StatelessWidget {
                     : AlignmentDirectional.centerEnd,
             tileMode: tileMode,
             colors: [Colors.transparent, Theme.of(context).colorScheme.surface],
-            stops: [0.8, 1.0],
+            stops: stops ?? [0.8, 1.0],
           ).createShader(bounds);
         },
         blendMode: BlendMode.dstOut,

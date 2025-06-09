@@ -4,6 +4,18 @@
 class AppStrings {
   static const submit = "Submit";
 
+  // Violation details
+  static const violationDetails = "Violation Details";
+  static const violation = "Violation";
+  static const date = "Date";
+  static const location = "Location";
+  static const camera = "Camera";
+  static const submittedBy = "Submitted By";
+  static const notes = "Notes";
+  static const noNotes = "No notes here";
+  static const universityIdNumber = "University ID";
+  static const noStudentsAddedYet = "No students added";
+
   // Violations
   static const noViolationsFound = "No violations found";
   static const type = "Type";
@@ -43,7 +55,7 @@ class AppStrings {
   static const back = "Back";
 
   // Users
-  static const all = "All";
+  static const allRoles = "All Roles";
   static const addUser = "Add User";
   static const noUsersFound = "No users were found";
   static const campusArea = "Campus area";
@@ -162,28 +174,28 @@ class AppStrings {
   static const answer = "Answer";
 
   // Violation types
-  static const fighting = "fighting";
-  static const knife = "knife";
-  static const weapon = "weapon";
-  static const smoking = "smoking";
-  static const vaping = "vaping";
-  static const alcohol = "alcohol";
-  static const theft = "theft";
-  static const sexualBehavior = "sexualBehavior";
-  static const idViolation = "idViolation";
-  static const inappropriateClothing = "inappropriateClothing";
-  static const foodAndDrinks = "foodAndDrinks";
-  static const ignoringSecurityInstructions = "ignoringSecurityInstructions";
-  static const securityReluctance = "securityReluctance";
-  static const unauthorizedAccess = "unauthorizedAccess";
-  static const cheating = "cheating";
-  static const other = "other";
+  static const fighting = "Fighting";
+  static const knife = "Knife possession";
+  static const weapon = "Firearm possession";
+  static const smoking = "Smoking";
+  static const vaping = "Vaping";
+  static const alcohol = "Alcohol consumption";
+  static const theft = "Theft";
+  static const sexualBehavior = "Inappropriate behavior";
+  static const idViolation = "No university ID";
+  static const inappropriateClothing = "Inappropriate clothing";
+  static const foodAndDrinks = "Food and drinks";
+  static const ignoringSecurityInstructions = "Ignoring security instructions";
+  static const securityReluctance = "Security disturbance";
+  static const unauthorizedAccess = "Unauthorized access";
+  static const cheating = "Cheating";
+  static const other = "Other";
 
   // Violation priorities
-  static const priorityLow = "priorityLow";
-  static const priorityMedium = "priorityMedium";
-  static const priorityHigh = "priorityHigh";
-  static const priorityVeryHigh = "priorityVeryHigh";
+  static const priorityLow = "Low";
+  static const priorityMedium = "Medium";
+  static const priorityHigh = "High";
+  static const priorityVeryHigh = "Very High";
 
   // Violation time filter
   static const today = "Today";

@@ -335,17 +335,13 @@ class _UsersPageState extends State<UsersPage> {
                 previous.campusAreas != current.campusAreas ||
                 previous.selectedCampusArea != current.selectedCampusArea,
         builder: (context, state) {
-          if (state.campusAreasStatus == CampusAreasStatus.loading) {
-            return Text(AppStrings.loadingCampusAreas);
-          } else if (state.campusAreasStatus == CampusAreasStatus.error) {
-            return Text(
-              state.campusAreasMessage ?? AppStrings.errorOccurred,
-            ).tr();
-          }
           return DropdownButton<CampusAreaModel?>(
             value: state.selectedCampusArea,
             items: [
-              DropdownMenuItem(value: null, child: Text(AppStrings.all).tr()),
+              DropdownMenuItem(
+                value: null,
+                child: Text(AppStrings.allCampusAreas).tr(),
+              ),
               ...state.campusAreas.map(
                 (campus) =>
                     DropdownMenuItem(value: campus, child: Text(campus.name)),
@@ -377,7 +373,10 @@ class _UsersPageState extends State<UsersPage> {
           return DropdownButton<UserRole?>(
             value: state.selectedRole,
             items: [
-              DropdownMenuItem(value: null, child: Text(AppStrings.all).tr()),
+              DropdownMenuItem(
+                value: null,
+                child: Text(AppStrings.allRoles).tr(),
+              ),
               ...UserRole.values.map(
                 (role) =>
                     DropdownMenuItem(value: role, child: Text(role.name).tr()),

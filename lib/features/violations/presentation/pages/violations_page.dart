@@ -20,6 +20,7 @@ import '../../data/enums/time_filter_types_enum.dart';
 import '../../data/enums/violation_status_enum.dart';
 import '../../data/enums/violation_types_enum.dart';
 import '../cubit/violations/violations_cubit.dart';
+import 'violation_details_page.dart';
 
 class ViolationsPage extends StatefulWidget {
   const ViolationsPage({super.key});
@@ -381,7 +382,7 @@ class _ViolationsPageState extends State<ViolationsPage> {
                 ViolationTypes.values
                     .firstWhere((v) => v.id == violation.violationTypeId)
                     .priority
-                    .value;
+                    .name;
             return DataRow(
               cells: [
                 DataCell(
@@ -414,13 +415,11 @@ class _ViolationsPageState extends State<ViolationsPage> {
                 DataCell(
                   IconButton(
                     icon: Icon(Icons.visibility),
-                    onPressed: () {
-                      // TODO:
-                      // context.goNamed(
-                      //   AppRoutes.violationDetails,
-                      //   params: {'id': violation.id.toString()},
-                      // );
-                    },
+                    onPressed:
+                        () => ViolationDetailsPage.show(
+                          context,
+                          violationModel: violation,
+                        ),
                   ),
                 ),
               ],

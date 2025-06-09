@@ -43,17 +43,38 @@ class ViolationsCubit extends Cubit<ViolationsState> {
             campusAreas: model.campusAreas,
           ),
         );
-        fetchInitialViolations(context);
+        fetchInitialViolations(
+          context,
+          campusArea: null,
+          violationStatus: null,
+          violationType: null,
+          time: null,
+        );
       },
     );
   }
 
-  Future<void> fetchInitialViolations(BuildContext context) async {
+  Future<void> fetchInitialViolations(
+    BuildContext context, {
+    required CampusAreaModel? campusArea,
+    required String? violationStatus,
+    required ViolationTypes? violationType,
+    required TimeFilterTypes? time,
+    String? searchQuery,
+  }) async {
     emit(
-      state.copyWith(
+      ViolationsState(
         violationsStatus: ViolationsStatus.loading,
+        campusAreas: state.campusAreas,
+        campusAreasStatus: state.campusAreasStatus,
+        campusAreasMessage: state.campusAreasMessage,
         violationsModel: null,
         violationsMessage: null,
+        selectedCampusArea: campusArea,
+        selectedStatus: violationStatus,
+        selectedViolationType: violationType,
+        selectedTime: time,
+        searchQuery: searchQuery ?? state.searchQuery,
       ),
     );
 
@@ -141,37 +162,63 @@ class ViolationsCubit extends Cubit<ViolationsState> {
   }
 
   void changeSelectedStatus(BuildContext context, {required String? status}) {
-    emit(state.copyWith(selectedStatus: status));
-    fetchInitialViolations(context);
+    fetchInitialViolations(
+      context,
+      violationStatus: status,
+      campusArea: state.selectedCampusArea,
+      violationType: state.selectedViolationType,
+      time: state.selectedTime,
+    );
   }
 
   void changeSelectedViolationType(
     BuildContext context, {
     required ViolationTypes? type,
   }) {
-    emit(state.copyWith(selectedViolationType: type));
-    fetchInitialViolations(context);
+    fetchInitialViolations(
+      context,
+      violationType: type,
+      campusArea: state.selectedCampusArea,
+      violationStatus: state.selectedStatus,
+      time: state.selectedTime,
+    );
   }
 
   void changeSelectedCampusArea(
     BuildContext context, {
     required CampusAreaModel? campusArea,
   }) {
-    emit(state.copyWith(selectedCampusArea: campusArea));
-    fetchInitialViolations(context);
+    fetchInitialViolations(
+      context,
+      campusArea: campusArea,
+      violationStatus: state.selectedStatus,
+      violationType: state.selectedViolationType,
+      time: state.selectedTime,
+    );
   }
 
   void changeSelectedTime(
     BuildContext context, {
     required TimeFilterTypes? time,
   }) {
-    emit(state.copyWith(selectedTime: time));
-    fetchInitialViolations(context);
+    fetchInitialViolations(
+      context,
+      time: time,
+      campusArea: state.selectedCampusArea,
+      violationStatus: state.selectedStatus,
+      violationType: state.selectedViolationType,
+    );
   }
 
   void updateSearchQuery(BuildContext context, {required String query}) {
-    emit(state.copyWith(searchQuery: query));
-    fetchInitialViolations(context);
+    fetchInitialViolations(
+      context,
+      searchQuery: query,
+      campusArea: state.selectedCampusArea,
+      violationStatus: state.selectedStatus,
+      violationType: state.selectedViolationType,
+      time: state.selectedTime,
+    );
   }
 
   void clearMessage() {
