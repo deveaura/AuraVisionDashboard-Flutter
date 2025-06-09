@@ -13,8 +13,8 @@ class UserModel {
   final bool status;
   final DateTime createdAt;
   final DateTime updatedAt;
-  final CampusAreaModel campusArea;
-  final ProfileModel profile;
+  final CampusAreaModel? campusArea;
+  final ProfileModel? profile;
 
   UserModel({
     required this.id,
@@ -62,8 +62,14 @@ class UserModel {
     status: (json["status"] == "enabled") ? true : false,
     createdAt: DateTime.parse(json["created_at"]),
     updatedAt: DateTime.parse(json["updated_at"]),
-    campusArea: CampusAreaModel.fromMap(json["campus_area"]),
-    profile: ProfileModel.fromMap(json["profile"]),
+    profile:
+        (json["profile"] != null)
+            ? ProfileModel.fromMap(json["profile"])
+            : null,
+    campusArea:
+        (json["campus_area"] != null)
+            ? CampusAreaModel.fromMap(json["campus_area"])
+            : null,
   );
 
   Map<String, dynamic> toMap() => {
@@ -74,7 +80,7 @@ class UserModel {
     "status": status ? "enabled" : "disabled",
     "created_at": createdAt.toIso8601String(),
     "updated_at": updatedAt.toIso8601String(),
-    "campus_area": campusArea.toMap(),
-    "profile": profile.toMap(),
+    "campus_area": campusArea!.toMap(),
+    "profile": profile!.toMap(),
   };
 }

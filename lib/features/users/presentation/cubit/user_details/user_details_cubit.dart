@@ -192,7 +192,7 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
       },
       (url) {
         final updatedUser = state.user!.copyWith(
-          profile: state.user!.profile.copyWith(image: ImageModel(url: url)),
+          profile: state.user!.profile!.copyWith(image: ImageModel(url: url)),
         );
         emit(
           state.copyWith(status: UserDetailsStatus.success, user: updatedUser),

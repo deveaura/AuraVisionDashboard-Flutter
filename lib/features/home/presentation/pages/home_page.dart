@@ -170,7 +170,7 @@ class _HomePageState extends State<HomePage> {
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 accountName: Text(
-                  "${state.userModel!.profile.firstName} ${state.userModel!.profile.lastName}",
+                  "${state.userModel!.profile!.firstName} ${state.userModel!.profile!.lastName}",
                   style: TextStyle(
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w600,
@@ -179,7 +179,7 @@ class _HomePageState extends State<HomePage> {
                 accountEmail: null,
                 currentAccountPicture: CircleAvatar(
                   backgroundImage: CachedNetworkImageProvider(
-                    "${ApiUrls.baseApiUrl}${state.userModel!.profile.image.url}",
+                    "${ApiUrls.baseApiUrl}${state.userModel!.profile!.image.url}",
                   ),
                 ),
               ),

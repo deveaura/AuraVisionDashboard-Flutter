@@ -79,6 +79,7 @@ class _UsersPageState extends State<UsersPage> {
             padding: EdgeInsetsDirectional.only(start: 40.w),
             child: Text(AppStrings.users, style: AppStyles.f20w700).tr(),
           ),
+          surfaceTintColor: Theme.of(context).colorScheme.surface,
           actionsPadding: EdgeInsets.symmetric(horizontal: 80.w),
           actions: [
             _buildCampusAreaDropdown(),
@@ -209,7 +210,7 @@ class _UsersPageState extends State<UsersPage> {
                                   ),
                                   child: NetworkImagePreview(
                                     imageUrl:
-                                        '${ApiUrls.baseApiUrl}${user.profile.image.url}',
+                                        '${ApiUrls.baseApiUrl}${user.profile!.image.url}',
                                     width: 50.r,
                                     height: 50.r,
                                     fit: BoxFit.cover,
@@ -219,7 +220,7 @@ class _UsersPageState extends State<UsersPage> {
                               DataCell(Text(user.username)),
                               DataCell(
                                 Text(
-                                  '${user.profile.firstName} ${user.profile.lastName}',
+                                  '${user.profile!.firstName} ${user.profile!.lastName}',
                                 ),
                               ),
                               DataCell(
@@ -229,8 +230,8 @@ class _UsersPageState extends State<UsersPage> {
                                       .name,
                                 ),
                               ),
-                              DataCell(Text(user.campusArea.name)),
-                              DataCell(Text(user.profile.phoneNumber)),
+                              DataCell(Text(user.campusArea!.name)),
+                              DataCell(Text(user.profile!.phoneNumber)),
                               DataCell(
                                 Text(
                                   (user.status)

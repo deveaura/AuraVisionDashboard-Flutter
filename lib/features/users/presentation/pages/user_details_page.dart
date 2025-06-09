@@ -154,7 +154,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
   }
 
   Widget _buildImageWidget(UserDetailsState state) {
-    final imageUrl = state.user?.profile.image.url;
+    final imageUrl = state.user?.profile!.image.url;
 
     return Stack(
       alignment: AlignmentDirectional.bottomEnd,
@@ -219,15 +219,15 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
     final initialValues =
         user != null
             ? {
-              'firstName': user.profile.firstName,
-              'lastName': user.profile.lastName,
+              'firstName': user.profile!.firstName,
+              'lastName': user.profile!.lastName,
               'username': user.username,
               'campusArea': state.campusAreas.firstWhere(
                 (e) => e.id == user.campusAreaId,
               ),
-              'phoneNumber': user.profile.phoneNumber,
-              'address': user.profile.address,
-              'jobTitle': user.profile.jobTitle,
+              'phoneNumber': user.profile!.phoneNumber,
+              'address': user.profile!.address,
+              'jobTitle': user.profile!.jobTitle,
               'role':
                   UserRole.values.firstWhere((r) => r.id == user.roleId).name,
               'createdAt': formatDate(user.createdAt),

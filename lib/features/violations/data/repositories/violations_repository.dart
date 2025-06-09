@@ -11,6 +11,8 @@ class ViolationsRepository {
   final _datasource = ViolationsDatasource();
 
   TaskEither<Failure, ViolationsModel> getViolations({
+    required String? nextUrl,
+    required String? search,
     required String? status,
     required int? violationTypeId,
     required int? campusAreaId,
@@ -19,6 +21,8 @@ class ViolationsRepository {
     return TaskEither.tryCatch(
       () async {
         return await _datasource.getViolations(
+          nextUrl,
+          search,
           status,
           violationTypeId,
           campusAreaId,

@@ -1,4 +1,4 @@
-import 'package:flutter/src/widgets/basic.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +10,7 @@ import '../../features/token_management/token_management.dart';
 import '../../features/token_management/data/repositories/token_management_repository.dart';
 import '../../features/home/home.dart';
 import '../../features/users/users.dart';
+import '../../features/violations/violations.dart';
 import '../constants/app_preferences.dart';
 import '../constants/app_routes.dart';
 import '../utilities/globals.dart';
@@ -76,6 +77,7 @@ class AppRouter {
                 BlocProvider(create: (context) => CampusAreasCubit()),
                 BlocProvider(create: (context) => CamerasCubit()),
                 BlocProvider(create: (context) => UsersCubit()),
+                BlocProvider(create: (context) => ViolationsCubit()),
               ],
               child: child,
             ),

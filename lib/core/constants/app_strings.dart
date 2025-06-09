@@ -4,6 +4,20 @@
 class AppStrings {
   static const submit = "Submit";
 
+  // Violations
+  static const noViolationsFound = "No violations found";
+  static const type = "Type";
+  static const violationType = "Violation Type";
+  static const allViolationTypes = "All Violation Types";
+  static const allCampusAreas = "All Campus Areas";
+  static const allStatus = "All Status";
+  static const time = "Time";
+  static const anyTime = "Any Time";
+  static const priority = "Priority";
+  static const exportToExcel = "Export to excel";
+  static const resetAndRefresh = "Reset & Refresh";
+  static const noDataToExport = "No data to be exported";
+
   // Settings
   static const theme = "Theme";
   static const appLanguage = "App Language";

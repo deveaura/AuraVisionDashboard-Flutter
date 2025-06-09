@@ -7,20 +7,20 @@ import '../../../users/data/models/user_model.dart';
 
 class ViolationModel {
   final int id;
-  final int userId;
+  final int? userId;
   final int campusAreaId;
-  final int cameraId;
+  final int? cameraId;
   final int violationTypeId;
   final String status;
   final String? notes;
   final List<String> studentsInfo;
-  final String videoUrl;
+  final String? videoUrl;
   final String detectedBy;
   final DateTime createdAt;
   final DateTime updatedAt;
   final String humanizedTime;
-  final UserModel user;
-  final CameraModel camera;
+  final UserModel? user;
+  final CameraModel? camera;
   final CampusAreaModel campusArea;
   final List<ImageModel> images;
 
@@ -95,14 +95,18 @@ class ViolationModel {
     violationTypeId: json["violation_type_id"],
     status: json["status"],
     notes: json["notes"],
-    studentsInfo: List<String>.from(json["students_info"].map((x) => x)),
+    studentsInfo:
+        (json["students_info"] != null)
+            ? List<String>.from(json["students_info"].map((x) => x))
+            : [],
     videoUrl: json["video_url"],
     detectedBy: json["detected_by"],
     createdAt: DateTime.parse(json["created_at"]),
     updatedAt: DateTime.parse(json["updated_at"]),
     humanizedTime: json["humanized_time"],
-    user: UserModel.fromMap(json["user"]),
-    camera: CameraModel.fromMap(json["camera"]),
+    user: (json["user"] != null) ? UserModel.fromMap(json["user"]) : null,
+    camera:
+        (json["camera"] != null) ? CameraModel.fromMap(json["camera"]) : null,
     campusArea: CampusAreaModel.fromMap(json["campus_area"]),
     images: List<ImageModel>.from(
       json["images"].map((x) => ImageModel.fromMap(x)),
@@ -123,8 +127,8 @@ class ViolationModel {
     "created_at": createdAt.toIso8601String(),
     "updated_at": updatedAt.toIso8601String(),
     "humanized_time": humanizedTime,
-    "user": user.toMap(),
-    "camera": camera.toMap(),
+    "user": user?.toMap(),
+    "camera": camera?.toMap(),
     "campus_area": campusArea.toMap(),
     "images": List<dynamic>.from(images.map((x) => x.toMap())),
   };

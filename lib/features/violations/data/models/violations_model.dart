@@ -5,7 +5,7 @@ import 'violation_model.dart';
 class ViolationsModel {
   final List<ViolationModel> violationModels;
   final int currentPage;
-  final String nextPageUrl;
+  final String? nextPageUrl;
   final int perPage;
   final int total;
 
@@ -26,7 +26,7 @@ class ViolationsModel {
   }) => ViolationsModel(
     violationModels: violationModels ?? this.violationModels,
     currentPage: currentPage ?? this.currentPage,
-    nextPageUrl: nextPageUrl ?? this.nextPageUrl,
+    nextPageUrl: nextPageUrl,
     perPage: perPage ?? this.perPage,
     total: total ?? this.total,
   );
