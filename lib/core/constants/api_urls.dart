@@ -46,4 +46,7 @@ class ApiUrls {
   // Violations
   static const violations = "/api/violations";
   static String violationByID(int id) => "/api/violations/$id/violation";
+
+  // Logs
+  static const logs = "/api/logs";
 }

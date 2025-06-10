@@ -9,7 +9,7 @@ class UserModel {
   final int campusAreaId;
   final String username;
 
-  /// Evaluates to `true` if the user is "enabled", and false otherwise
+  /// Evaluates to `true` if the user account is "enabled", and false otherwise
   final bool status;
   final DateTime createdAt;
   final DateTime updatedAt;

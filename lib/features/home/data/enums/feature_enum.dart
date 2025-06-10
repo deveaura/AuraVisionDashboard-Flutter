@@ -22,6 +22,11 @@ enum Feature {
     name: AppStrings.users,
     icon: Icons.person,
     selectedIcon: Icons.person_outlined,
+  ),
+  logs(
+    name: AppStrings.activityLogs,
+    icon: Icons.receipt,
+    selectedIcon: Icons.receipt_outlined,
   );
 
   final String name;

@@ -14,6 +14,7 @@ import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../cameras/presentation/pages/cameras_page.dart';
 import '../../../campus_areas/presentation/pages/campus_areas_page.dart';
+import '../../../logs/presentation/pages/logs_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../token_management/presentation/cubit/token_management_cubit.dart';
 import '../../../users/presentation/pages/users_page.dart';
@@ -37,6 +38,7 @@ class _HomePageState extends State<HomePage> {
     CampusAreasPage(),
     ViolationsPage(),
     UsersPage(),
+    LogsPage(),
   ];
 
   @override
@@ -91,16 +93,6 @@ class _HomePageState extends State<HomePage> {
         ),
       ],
       child: BlocBuilder<HomeCubit, HomeState>(
-        // listener: (context, state) {
-        //   if (state.status == HomeStatus.fetchingError) {
-        //     if (state.errorMessage == null || state.errorMessage!.isEmpty) return;
-        //     AppToast.show(
-        //       context: context,
-        //       type: AppToastType.error,
-        //       description: state.errorMessage!,
-        //     );
-        //   }
-        // },
         builder: (context, state) {
           if (state.status == HomeStatus.fetchingUserDetails) {
             return Scaffold(body: LoadingDialog());

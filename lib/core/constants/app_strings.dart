@@ -4,6 +4,16 @@
 class AppStrings {
   static const submit = "Submit";
 
+  // Logs
+  static const activityLogs = "Activity Logs";
+  static const noLogsFound = "No logs found";
+  static const allEvents = "All Events";
+  static const user = "User";
+  static const event = "Event";
+  static const method = "method";
+  static const searchEvent = "Search Event";
+  static const searchUsername = "Search Username";
+
   // Violation details
   static const violationDetails = "Violation Details";
   static const violation = "Violation";

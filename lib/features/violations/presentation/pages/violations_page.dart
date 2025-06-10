@@ -492,7 +492,7 @@ class _ViolationsPageState extends State<ViolationsPage> {
       ..href = url
       ..setAttribute(
         'download',
-        'violations-${_formatDate(DateTime.now())}.xlsx',
+        'activity_logs-${_formatDate(DateTime.now())}.xlsx',
       )
       ..click();
     web.URL.revokeObjectURL(url);

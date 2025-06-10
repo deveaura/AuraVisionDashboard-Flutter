@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/authentication/authentication.dart';
 import '../../features/cameras/cameras.dart';
 import '../../features/campus_areas/campus_areas.dart';
+import '../../features/logs/logs.dart';
 import '../../features/token_management/token_management.dart';
 import '../../features/token_management/data/repositories/token_management_repository.dart';
 import '../../features/home/home.dart';
@@ -78,6 +79,7 @@ class AppRouter {
                 BlocProvider(create: (context) => CamerasCubit()),
                 BlocProvider(create: (context) => UsersCubit()),
                 BlocProvider(create: (context) => ViolationsCubit()),
+                BlocProvider(create: (context) => LogsCubit()),
               ],
               child: child,
             ),
