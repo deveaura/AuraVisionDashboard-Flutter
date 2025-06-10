@@ -49,4 +49,7 @@ class ApiUrls {
 
   // Logs
   static const logs = "/api/logs";
+
+  // Statistics
+  static const statistics = "/api/statistics";
 }

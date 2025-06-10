@@ -4,10 +4,22 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'app_theme.dart';
 
 class AppStyles {
+  static final f12w500 = TextStyle(
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w500,
+    fontVariations: const [FontVariation.weight(500)],
+  );
+
   static final f14w400 = TextStyle(
     fontSize: 14.sp,
     fontWeight: FontWeight.w400,
     fontVariations: const [FontVariation.weight(400)],
+  );
+
+  static final f14w500 = TextStyle(
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w500,
+    fontVariations: const [FontVariation.weight(500)],
   );
 
   static final f14w600 = TextStyle(
@@ -66,6 +78,12 @@ class AppStyles {
 
   static final f25w700 = TextStyle(
     fontSize: 25.sp,
+    fontWeight: FontWeight.w700,
+    fontVariations: const [FontVariation.weight(700)],
+  );
+
+  static final f28w700 = TextStyle(
+    fontSize: 28.sp,
     fontWeight: FontWeight.w700,
     fontVariations: const [FontVariation.weight(700)],
   );

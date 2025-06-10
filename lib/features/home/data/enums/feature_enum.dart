@@ -27,6 +27,11 @@ enum Feature {
     name: AppStrings.activityLogs,
     icon: Icons.receipt,
     selectedIcon: Icons.receipt_outlined,
+  ),
+  statistics(
+    name: AppStrings.statistics,
+    icon: Icons.insert_chart,
+    selectedIcon: Icons.insert_chart_outlined,
   );
 
   final String name;

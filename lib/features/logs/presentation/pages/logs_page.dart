@@ -13,6 +13,7 @@ import '../../../../../../core/constants/app_strings.dart';
 import '../../../../../../core/theme/app_styles.dart';
 import '../../../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../../../shared/presentation/widgets/loading_dialog.dart';
+import '../../../../core/utilities/globals.dart';
 import '../../../token_management/presentation/cubit/token_management_cubit.dart';
 import '../../../violations/data/enums/time_filter_types_enum.dart';
 import '../../data/enums/log_event_enum.dart';
@@ -306,15 +307,11 @@ class _LogsPageState extends State<LogsPage> {
                 DataCell(Text(log.event).tr()),
                 DataCell(Text(log.ip)),
                 DataCell(Text(log.method)),
-                DataCell(Text(_formatDate(log.createdAt))),
+                DataCell(Text(formatDateTime(log.createdAt))),
               ],
             );
           }).toList(),
     );
-  }
-
-  String _formatDate(DateTime date) {
-    return DateFormat.yMd().add_jm().format(date);
   }
 
   void _exportToExcel() {
@@ -348,7 +345,7 @@ class _LogsPageState extends State<LogsPage> {
       sheet.getRangeByIndex(i + 2, 2).setText(log.event.tr());
       sheet.getRangeByIndex(i + 2, 3).setText(log.ip);
       sheet.getRangeByIndex(i + 2, 4).setText(log.method);
-      sheet.getRangeByIndex(i + 2, 5).setText(_formatDate(log.createdAt));
+      sheet.getRangeByIndex(i + 2, 5).setText(formatDateTime(log.createdAt));
     }
 
     sheet.getRangeByName('A1:E${logs.length + 1}').autoFitColumns();
@@ -369,7 +366,7 @@ class _LogsPageState extends State<LogsPage> {
       ..href = url
       ..setAttribute(
         'download',
-        'activity_logs-${_formatDate(DateTime.now())}.xlsx',
+        'activity_logs-${formatDateTime(DateTime.now())}.xlsx',
       )
       ..click();
     web.URL.revokeObjectURL(url);

@@ -4,6 +4,21 @@
 class AppStrings {
   static const submit = "Submit";
 
+  // Statistics
+  static const statistics = "Statistics";
+  static const detectedBySecurity = "Detected by security";
+  static const detectedByAI = "Detected by AI";
+  static const loggedInUsers = "Logged in users";
+  static const violationsPerStatus = "Violations per status";
+  static const violationsPerCampus = "Violations per campus area";
+  static const violationsPerType = "Violations per type";
+  static const violationsByPeriod = "Violations by period";
+  static const adminsPerCampus = "Admins per campus area";
+  static const securityAgentsPerCampus = "Security agents per campus area";
+  static const securityAgents = "Security Agents";
+  static const admins = "Admins";
+  static const superAdmins = "Super Admins";
+
   // Logs
   static const activityLogs = "Activity Logs";
   static const noLogsFound = "No logs found";

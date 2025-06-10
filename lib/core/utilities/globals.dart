@@ -53,6 +53,10 @@ String formatDate(DateTime date) {
   return DateFormat('dd-MM-y', 'en_US').format(date);
 }
 
+String formatDateTime(DateTime date) {
+  return DateFormat.yMd().add_jm().format(date);
+}
+
 void closeApp() {
   if (Platform.isAndroid) {
     SystemNavigator.pop(); // graceful on Android

@@ -14,6 +14,7 @@ import '../../../../../../core/constants/app_strings.dart';
 import '../../../../../../core/theme/app_styles.dart';
 import '../../../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../../../shared/presentation/widgets/loading_dialog.dart';
+import '../../../../core/utilities/globals.dart';
 import '../../../campus_areas/data/models/campus_area_model.dart';
 import '../../../token_management/token_management.dart';
 import '../../data/enums/time_filter_types_enum.dart';
@@ -410,7 +411,7 @@ class _ViolationsPageState extends State<ViolationsPage> {
                 ),
                 DataCell(Text(priority).tr()),
                 DataCell(Text(violation.status).tr()),
-                DataCell(Text(_formatDate(violation.createdAt))),
+                DataCell(Text(formatDateTime(violation.createdAt))),
                 DataCell(Text(violation.campusArea.name)),
                 DataCell(
                   IconButton(
@@ -426,10 +427,6 @@ class _ViolationsPageState extends State<ViolationsPage> {
             );
           }).toList(),
     );
-  }
-
-  String _formatDate(DateTime date) {
-    return DateFormat.yMd().add_jm().format(date);
   }
 
   void _exportToExcel() {
@@ -467,7 +464,9 @@ class _ViolationsPageState extends State<ViolationsPage> {
       sheet.getRangeByIndex(i + 2, 1).setText(violationType.name.tr());
       sheet.getRangeByIndex(i + 2, 2).setText(violationType.priority.name.tr());
       sheet.getRangeByIndex(i + 2, 3).setText(violation.status.tr());
-      sheet.getRangeByIndex(i + 2, 4).setText(_formatDate(violation.createdAt));
+      sheet
+          .getRangeByIndex(i + 2, 4)
+          .setText(formatDateTime(violation.createdAt));
       sheet.getRangeByIndex(i + 2, 5).setText(violation.campusArea.name);
       sheet
           .getRangeByIndex(i + 2, 6)
@@ -492,7 +491,7 @@ class _ViolationsPageState extends State<ViolationsPage> {
       ..href = url
       ..setAttribute(
         'download',
-        'activity_logs-${_formatDate(DateTime.now())}.xlsx',
+        'violations-${formatDateTime(DateTime.now())}.xlsx',
       )
       ..click();
     web.URL.revokeObjectURL(url);

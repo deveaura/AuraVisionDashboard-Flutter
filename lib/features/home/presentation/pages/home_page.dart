@@ -16,6 +16,7 @@ import '../../../cameras/presentation/pages/cameras_page.dart';
 import '../../../campus_areas/presentation/pages/campus_areas_page.dart';
 import '../../../logs/presentation/pages/logs_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
+import '../../../statistics/presentation/pages/statistics_page.dart';
 import '../../../token_management/presentation/cubit/token_management_cubit.dart';
 import '../../../users/presentation/pages/users_page.dart';
 import '../../../violations/presentation/pages/violations_page.dart';
@@ -39,6 +40,7 @@ class _HomePageState extends State<HomePage> {
     ViolationsPage(),
     UsersPage(),
     LogsPage(),
+    StatisticsPage(),
   ];
 
   @override
