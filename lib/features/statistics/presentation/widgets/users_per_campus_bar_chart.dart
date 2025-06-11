@@ -76,8 +76,14 @@ class UsersPerCampusBarChart extends StatelessWidget {
                         },
                       ),
                     ),
+                    rightTitles: AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    topTitles: AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
                   ),
-                  borderData: FlBorderData(show: false),
+                  borderData: FlBorderData(border: Border()),
                   barTouchData: BarTouchData(
                     enabled: true,
                     touchTooltipData: BarTouchTooltipData(

@@ -33,6 +33,7 @@ class ScalableAsset {
   static const settings = "$_baseIconsPath/settings.svg";
   static const sexualBehavior = "$_baseIconsPath/sexual_behavior.svg";
   static const smoking = "$_baseIconsPath/smoking.svg";
+  static const statusBars = "$_baseIconsPath/status_bars.svg";
   static const surveillanceCamera = "$_baseIconsPath/surveillance_camera.svg";
   static const tasks = "$_baseIconsPath/tasks.svg";
   static const theft = "$_baseIconsPath/theft.svg";

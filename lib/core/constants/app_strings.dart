@@ -55,6 +55,9 @@ class AppStrings {
   static const resetAndRefresh = "Reset & Refresh";
   static const noDataToExport = "No data to be exported";
   static const studentsInvolved = "Students Involved";
+  static const violationStatusConfirmed = "Confirmed";
+  static const violationStatusPending = "Pending";
+  static const violationStatusDisclaimed = "Disclaimed";
 
   // Settings
   static const theme = "Theme";

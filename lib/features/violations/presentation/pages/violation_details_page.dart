@@ -152,6 +152,14 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
                           asset: ScalableAsset.location,
                         ),
                         5.verticalSpace,
+                      ],
+                      _ViolationInfoRow(
+                        title: "${AppStrings.status.tr()}:",
+                        value: state.violation.status.tr(),
+                        asset: ScalableAsset.statusBars,
+                      ),
+                      10.verticalSpace,
+                      if (state.violation.camera != null)
                         _ViolationInfoRow(
                           title: "${AppStrings.camera.tr()}:",
                           value: state.violation.camera!.name,
@@ -163,9 +171,8 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
                             );
                           },
                         ),
-                      ],
                       if (state.violation.user != null) ...[
-                        10.verticalSpace,
+                        15.verticalSpace,
                         _ViolationInfoRow(
                           title: "${AppStrings.submittedBy.tr()}:",
                           value: state.violation.user!.username,

@@ -253,7 +253,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
                       labelMode: LabelMode.labelText,
                       validator: FormBuilderValidators.firstName(
                         regex: RegExp(
-                          r'^[A-Z][a-z]+(?: [A-Z]\.?)?(?: [A-Z][a-z]+)+$',
+                          r'^[A-Z][a-z]+(?: [A-Z]\.?)?(?: [A-Z][a-z]+)*$',
                         ),
                       ),
                       initialValue: initialValues['firstName'],
@@ -267,7 +267,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
                       labelMode: LabelMode.labelText,
                       validator: FormBuilderValidators.lastName(
                         regex: RegExp(
-                          r'^[A-Z][a-z]+(?: [A-Z]\.?)?(?: [A-Z][a-z]+)+$',
+                          r'^[A-Z][a-z]+(?: [A-Z]\.?)?(?: [A-Z][a-z]+)*$',
                         ),
                       ),
                       initialValue: initialValues['lastName'],

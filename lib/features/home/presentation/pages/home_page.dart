@@ -118,6 +118,7 @@ class _HomePageState extends State<HomePage> {
                 Expanded(
                   child: PageView.builder(
                     controller: _pageController,
+                    physics: NeverScrollableScrollPhysics(),
                     onPageChanged: _onPageChanged,
                     itemCount: _pages.length,
                     itemBuilder: (context, index) {
