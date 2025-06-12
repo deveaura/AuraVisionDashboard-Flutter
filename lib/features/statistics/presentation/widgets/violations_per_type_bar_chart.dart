@@ -1,15 +1,19 @@
+import 'dart:ui' as ui;
+import 'dart:math' as math;
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 import '../../../../core/theme/app_styles.dart';
+import '../../../violations/data/enums/violation_types_enum.dart';
 import '../../data/models/statistics_model.dart';
 
-class ViolationsPerTypeBarChart extends StatelessWidget {
+class TopViolationTypesBarChart extends StatelessWidget {
   final List<TopViolationType> data;
   final String title;
 
-  const ViolationsPerTypeBarChart({
+  const TopViolationTypesBarChart({
     super.key,
     required this.data,
     required this.title,
@@ -17,12 +21,39 @@ class ViolationsPerTypeBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Precompute labels
+    final labels =
+        data.map((e) {
+          return ViolationTypes.values
+              .firstWhere((vt) => vt.id == e.violationTypeId)
+              .name
+              .tr(); // localized
+        }).toList();
+
+    // Figure out the max height of rotated labels
+    final textStyle = AppStyles.f12w500.copyWith(
+      // match whatever we are using in Text()
+      fontSize: 12.sp,
+    );
+    double maxLabelSize = 0;
+    for (var label in labels) {
+      final tp = TextPainter(
+        text: TextSpan(text: label, style: textStyle),
+        textDirection: ui.TextDirection.ltr,
+      )..layout();
+      // when rotated 90°, the text's width becomes its height:
+      maxLabelSize = math.max(maxLabelSize, tp.width);
+    }
+    // Add a bit of padding so it's not flush against the chart:
+    final reservedSize = maxLabelSize + 16;
+
+    // Build bar groups as before:
     final barGroups =
         data.asMap().entries.map((entry) {
-          final index = entry.key;
+          final idx = entry.key;
           final e = entry.value;
           return BarChartGroupData(
-            x: index,
+            x: idx,
             barRods: [
               BarChartRodData(
                 toY: e.count.toDouble(),
@@ -49,43 +80,57 @@ class ViolationsPerTypeBarChart extends StatelessWidget {
             Expanded(
               child: BarChart(
                 BarChartData(
+                  rotationQuarterTurns: 1,
                   barGroups: barGroups,
                   titlesData: FlTitlesData(
-                    leftTitles: AxisTitles(
+                    rightTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
                         reservedSize: 40.w,
+                        maxIncluded: false,
                       ),
                     ),
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
+                        reservedSize: reservedSize, // dynamically computed
                         getTitlesWidget: (value, meta) {
-                          final index = value.toInt();
-                          if (index >= 0 && index < data.length) {
-                            return Padding(
-                              padding: EdgeInsets.only(top: 8.h),
-                              child: Text(
-                                'Type ${data[index].violationTypeId}',
-                                style: AppStyles.f12w500,
-                                textAlign: TextAlign.center,
-                              ),
-                            );
+                          final i = value.toInt();
+                          if (i < 0 || i >= labels.length) {
+                            return const SizedBox.shrink();
                           }
-                          return const Text('');
+                          return SideTitleWidget(
+                            meta: meta,
+                            angle: 0,
+                            child: Text(
+                              labels[i],
+                              style: textStyle,
+                              textAlign: TextAlign.center,
+                            ),
+                          );
                         },
                       ),
                     ),
+                    topTitles: AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
                   ),
+
                   borderData: FlBorderData(show: false),
+
                   barTouchData: BarTouchData(
                     enabled: true,
                     touchTooltipData: BarTouchTooltipData(
                       tooltipPadding: EdgeInsets.all(8.w),
                       tooltipMargin: 8.h,
+                      fitInsideHorizontally: true,
+                      fitInsideVertically: true,
                       getTooltipItem: (group, groupIndex, rod, rodIndex) {
                         return BarTooltipItem(
-                          'Type ${data[group.x].violationTypeId}\n${rod.toY.toInt()}',
+                          '${rod.toY.toInt()}',
                           AppStyles.f14w600.copyWith(color: Colors.white),
                         );
                       },

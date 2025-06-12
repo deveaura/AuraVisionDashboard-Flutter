@@ -55,6 +55,7 @@ class UsersPerCampusBarChart extends StatelessWidget {
                       sideTitles: SideTitles(
                         showTitles: true,
                         reservedSize: 40.w,
+                        maxIncluded: false,
                       ),
                     ),
                     bottomTitles: AxisTitles(
@@ -63,13 +64,10 @@ class UsersPerCampusBarChart extends StatelessWidget {
                         getTitlesWidget: (value, meta) {
                           final index = value.toInt();
                           if (index >= 0 && index < data.length) {
-                            return Padding(
-                              padding: EdgeInsets.only(top: 8.h),
-                              child: Text(
-                                data[index].campusArea.name,
-                                style: AppStyles.f12w500,
-                                textAlign: TextAlign.center,
-                              ),
+                            return Text(
+                              data[index].campusArea.name,
+                              style: AppStyles.f12w500,
+                              textAlign: TextAlign.center,
                             );
                           }
                           return const Text('');

@@ -328,10 +328,11 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
                         borderRadius: BorderRadius.circular(16.r),
                         items:
                             UserRole.values
+                                .where((role) => role != UserRole.superAdmin)
                                 .map(
                                   (role) => DropdownMenuItem(
                                     value: role,
-                                    child: Text(role.name).tr(),
+                                    child: Text(role.displayName).tr(),
                                   ),
                                 )
                                 .toList(),

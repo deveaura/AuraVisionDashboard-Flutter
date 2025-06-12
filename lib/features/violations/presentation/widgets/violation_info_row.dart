@@ -17,7 +17,8 @@ class _ViolationInfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(
-        vertical: (onValuePressed == null) ? 10.sp : 0,
+        vertical: 10.sp,
+        // vertical: (onValuePressed == null) ? 10.sp : 0,
       ),
       child: Row(
         children: [

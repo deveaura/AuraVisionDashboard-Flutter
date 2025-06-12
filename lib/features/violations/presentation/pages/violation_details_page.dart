@@ -102,110 +102,130 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
   }
 
   Widget _buildDetailsScrollView() {
-    return FadeShaderMask(
-      child: BlocBuilder<ViolationDetailsCubit, ViolationDetailsState>(
-        builder: (context, state) {
-          return SingleChildScrollView(
-            child: Column(
-              children: [
-                Padding(
-                  padding: EdgeInsetsDirectional.only(start: 38.w, end: 5.w),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _ViolationInfoRow(
-                        title: "${AppStrings.violation.tr()}:",
-                        value:
-                            ViolationTypes.values
-                                .firstWhere(
-                                  (element) =>
-                                      element.id ==
-                                      state.violation.violationTypeId,
-                                )
-                                .name
-                                .tr(),
-                        asset: ScalableAsset.banned,
-                      ),
-                      _ViolationInfoRow(
-                        title: "${AppStrings.priority.tr()}:",
-                        value:
-                            ViolationTypes.values
-                                .firstWhere(
-                                  (element) =>
-                                      element.id ==
-                                      state.violation.violationTypeId,
-                                )
-                                .priority
-                                .name
-                                .tr(),
-                        asset: ScalableAsset.priority,
-                      ),
-                      _ViolationInfoRow(
-                        title: "${AppStrings.date.tr()}:",
-                        value: formatDate(state.violation.createdAt),
-                        asset: ScalableAsset.calender,
-                      ),
-                      if (state.violation.camera != null) ...[
-                        _ViolationInfoRow(
-                          title: "${AppStrings.location.tr()}:",
-                          value: state.violation.camera!.description,
-                          asset: ScalableAsset.location,
-                        ),
-                        5.verticalSpace,
-                      ],
-                      _ViolationInfoRow(
-                        title: "${AppStrings.status.tr()}:",
-                        value: state.violation.status.tr(),
-                        asset: ScalableAsset.statusBars,
-                      ),
-                      10.verticalSpace,
-                      if (state.violation.camera != null)
-                        _ViolationInfoRow(
-                          title: "${AppStrings.camera.tr()}:",
-                          value: state.violation.camera!.name,
-                          asset: ScalableAsset.surveillanceCamera,
-                          onValuePressed: () {
-                            LiveFeedDialog.show(
-                              context,
-                              camera: state.violation.camera!,
-                            );
-                          },
-                        ),
-                      if (state.violation.user != null) ...[
-                        15.verticalSpace,
-                        _ViolationInfoRow(
-                          title: "${AppStrings.submittedBy.tr()}:",
-                          value: state.violation.user!.username,
-                          asset: ScalableAsset.person,
-                          onValuePressed: () {
-                            context.pop();
-                            context.goNamed(
-                              AppRoutes.userDetails,
-                              queryParameters: {
-                                'mode': 'viewing',
-                                'user_id': '${state.violation.user!.id}',
-                              },
-                            );
-                          },
-                        ),
-                      ],
-                    ],
-                  ),
+    return BlocBuilder<ViolationDetailsCubit, ViolationDetailsState>(
+      builder: (context, state) {
+        return SingleChildScrollView(
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: 38.w, end: 5.w),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _violationTypeRow(state),
+                    _violationPriorityRow(state),
+                    _creationDataRow(state),
+                    if (state.violation.camera != null)
+                      _violationLocationRow(state),
+                    _violationStatusRow(state),
+                    if (state.violation.camera != null)
+                      _surveillanceCameraRow(state, context),
+                    if (state.violation.user != null)
+                      _affiliatedSecurityAgentRow(state, context),
+                  ],
                 ),
-                _buildNotesField(context, state),
-                15.verticalSpace,
-                FadeShaderMask(
-                  scrollDirection: Axis.horizontal,
-                  tileMode: TileMode.mirror,
-                  stops: [0.95, 1.0],
-                  child: _StudentsIdsCarousel(),
-                ),
-                40.verticalSpace,
-              ],
-            ),
-          );
-        },
-      ),
+              ),
+              _buildNotesField(context, state),
+              15.verticalSpace,
+              FadeShaderMask(
+                scrollDirection: Axis.horizontal,
+                tileMode: TileMode.mirror,
+                stops: [0.95, 1.0],
+                child: _StudentsIdsCarousel(),
+              ),
+              40.verticalSpace,
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  _ViolationInfoRow _violationTypeRow(ViolationDetailsState state) {
+    return _ViolationInfoRow(
+      title: "${AppStrings.violation.tr()}:",
+      value:
+          ViolationTypes.values
+              .firstWhere(
+                (element) => element.id == state.violation.violationTypeId,
+              )
+              .name
+              .tr(),
+      asset: ScalableAsset.banned,
+    );
+  }
+
+  _ViolationInfoRow _violationPriorityRow(ViolationDetailsState state) {
+    return _ViolationInfoRow(
+      title: "${AppStrings.priority.tr()}:",
+      value:
+          ViolationTypes.values
+              .firstWhere(
+                (element) => element.id == state.violation.violationTypeId,
+              )
+              .priority
+              .name
+              .tr(),
+      asset: ScalableAsset.priority,
+    );
+  }
+
+  _ViolationInfoRow _creationDataRow(ViolationDetailsState state) {
+    return _ViolationInfoRow(
+      title: "${AppStrings.date.tr()}:",
+      value: formatDate(state.violation.createdAt),
+      asset: ScalableAsset.calender,
+    );
+  }
+
+  _ViolationInfoRow _violationLocationRow(ViolationDetailsState state) {
+    return _ViolationInfoRow(
+      title: "${AppStrings.location.tr()}:",
+      value: state.violation.camera!.description,
+      asset: ScalableAsset.location,
+    );
+  }
+
+  _ViolationInfoRow _violationStatusRow(ViolationDetailsState state) {
+    return _ViolationInfoRow(
+      title: "${AppStrings.status.tr()}:",
+      value: state.violation.status.tr(),
+      asset: ScalableAsset.statusBars,
+    );
+  }
+
+  _ViolationInfoRow _surveillanceCameraRow(
+    ViolationDetailsState state,
+    BuildContext context,
+  ) {
+    return _ViolationInfoRow(
+      title: "${AppStrings.camera.tr()}:",
+      value: state.violation.camera!.name,
+      asset: ScalableAsset.surveillanceCamera,
+      onValuePressed: () {
+        LiveFeedDialog.show(context, camera: state.violation.camera!);
+      },
+    );
+  }
+
+  _ViolationInfoRow _affiliatedSecurityAgentRow(
+    ViolationDetailsState state,
+    BuildContext context,
+  ) {
+    return _ViolationInfoRow(
+      title: "${AppStrings.submittedBy.tr()}:",
+      value: state.violation.user!.username,
+      asset: ScalableAsset.person,
+      onValuePressed: () {
+        context.pop();
+        context.goNamed(
+          AppRoutes.userDetails,
+          queryParameters: {
+            'mode': 'viewing',
+            'user_id': '${state.violation.user!.id}',
+          },
+        );
+      },
     );
   }
 

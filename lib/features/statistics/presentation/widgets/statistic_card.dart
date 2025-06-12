@@ -6,13 +6,13 @@ import '../../../../core/theme/app_styles.dart';
 class StatisticCard extends StatelessWidget {
   final String title;
   final String value;
-  final IconData? icon;
+  final IconData icon;
 
   const StatisticCard({
     super.key,
     required this.title,
     required this.value,
-    this.icon,
+    required this.icon,
   });
 
   @override
@@ -25,19 +25,26 @@ class StatisticCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (icon != null)
-              Icon(
+            Expanded(
+              child: Icon(
                 icon,
                 size: 32.sp,
                 color: Theme.of(context).colorScheme.primary,
               ),
-            if (icon != null) SizedBox(height: 10.h),
-            Text(title, style: AppStyles.f16w600, textAlign: TextAlign.center),
-            SizedBox(height: 8.h),
-            Text(
-              value,
-              style: AppStyles.f28w700.copyWith(
-                color: Theme.of(context).colorScheme.primary,
+            ),
+            Expanded(
+              child: Text(
+                title,
+                style: AppStyles.f16w600,
+                textAlign: TextAlign.center,
+              ),
+            ),
+            Expanded(
+              child: Text(
+                value,
+                style: AppStyles.f28w700.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
             ),
           ],

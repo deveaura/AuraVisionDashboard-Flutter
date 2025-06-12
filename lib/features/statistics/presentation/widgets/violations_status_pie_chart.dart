@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/theme/app_styles.dart';
-import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../data/models/statistics_model.dart';
 
 class ViolationsStatusPieChart extends StatelessWidget {
@@ -46,21 +45,6 @@ class ViolationsStatusPieChart extends StatelessWidget {
                   sections: sections,
                   centerSpaceRadius: 40.r,
                   sectionsSpace: 2.r,
-                  pieTouchData: PieTouchData(
-                    touchCallback: (FlTouchEvent event, pieTouchResponse) {
-                      if (event is FlTapUpEvent && pieTouchResponse != null) {
-                        final section = pieTouchResponse.touchedSection!;
-                        final status =
-                            data[section.touchedSectionIndex].violationStatus;
-                        AppToast.show(
-                          context: context,
-                          type: AppToastType.success,
-                          description:
-                              '$status: ${section.touchedSection!.value.toStringAsFixed(1)}%',
-                        );
-                      }
-                    },
-                  ),
                 ),
               ),
             ),

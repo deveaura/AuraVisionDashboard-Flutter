@@ -3,6 +3,7 @@
 ///
 class AppStrings {
   static const submit = "Submit";
+  static const id = "ID";
 
   // Statistics
   static const statistics = "Statistics";
@@ -11,13 +12,16 @@ class AppStrings {
   static const loggedInUsers = "Logged in users";
   static const violationsPerStatus = "Violations per status";
   static const violationsPerCampus = "Violations per campus area";
+  static const violationsFrequencyPerMonth = "Violations frequency per month";
   static const violationsPerType = "Violations per type";
+  static const topViolationTypes = "Top violation types";
   static const violationsByPeriod = "Violations by period";
   static const adminsPerCampus = "Admins per campus area";
   static const securityAgentsPerCampus = "Security agents per campus area";
   static const securityAgents = "Security Agents";
   static const admins = "Admins";
   static const superAdmins = "Super Admins";
+  static const failedToExport = "Failed to export PDF";
 
   // Logs
   static const activityLogs = "Activity Logs";
@@ -89,6 +93,9 @@ class AppStrings {
   static const noUsersFound = "No users were found";
   static const campusArea = "Campus area";
   static const role = "Role";
+  static const superAdmin = "Super Admin";
+  static const admin = "Admin";
+  static const securityAgent = "Security Agent";
   static const image = "Image";
   static const phoneNumber = "Phone Number";
   static const viewDetails = "View Details";

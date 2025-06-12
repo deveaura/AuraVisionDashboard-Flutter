@@ -445,14 +445,15 @@ class _ViolationsPageState extends State<ViolationsPage> {
     sheet.name = AppStrings.violations;
 
     // Headers
-    sheet.getRangeByName('A1').setText(AppStrings.type.tr());
-    sheet.getRangeByName('B1').setText(AppStrings.priority.tr());
-    sheet.getRangeByName('C1').setText(AppStrings.status.tr());
-    sheet.getRangeByName('D1').setText(AppStrings.createdAt.tr());
-    sheet.getRangeByName('E1').setText(AppStrings.campusArea.tr());
-    sheet.getRangeByName('F1').setText(AppStrings.studentsInvolved.tr());
+    sheet.getRangeByName('A1').setText(AppStrings.id.tr());
+    sheet.getRangeByName('B1').setText(AppStrings.type.tr());
+    sheet.getRangeByName('C1').setText(AppStrings.priority.tr());
+    sheet.getRangeByName('D1').setText(AppStrings.status.tr());
+    sheet.getRangeByName('E1').setText(AppStrings.createdAt.tr());
+    sheet.getRangeByName('F1').setText(AppStrings.campusArea.tr());
+    sheet.getRangeByName('G1').setText(AppStrings.studentsInvolved.tr());
 
-    sheet.getRangeByName('A1:F1').cellStyle.bold = true;
+    sheet.getRangeByName('A1:G1').cellStyle.bold = true;
 
     // Data
     for (var i = 0; i < violations.length; i++) {
@@ -461,19 +462,20 @@ class _ViolationsPageState extends State<ViolationsPage> {
         (v) => v.id == violation.violationTypeId,
         orElse: () => ViolationTypes.other,
       );
-      sheet.getRangeByIndex(i + 2, 1).setText(violationType.name.tr());
-      sheet.getRangeByIndex(i + 2, 2).setText(violationType.priority.name.tr());
-      sheet.getRangeByIndex(i + 2, 3).setText(violation.status.tr());
+      sheet.getRangeByIndex(i + 2, 1).setNumber(violation.id.toDouble());
+      sheet.getRangeByIndex(i + 2, 2).setText(violationType.name.tr());
+      sheet.getRangeByIndex(i + 2, 3).setText(violationType.priority.name.tr());
+      sheet.getRangeByIndex(i + 2, 4).setText(violation.status.tr());
       sheet
-          .getRangeByIndex(i + 2, 4)
+          .getRangeByIndex(i + 2, 5)
           .setText(formatDateTime(violation.createdAt));
-      sheet.getRangeByIndex(i + 2, 5).setText(violation.campusArea.name);
+      sheet.getRangeByIndex(i + 2, 6).setText(violation.campusArea.name);
       sheet
-          .getRangeByIndex(i + 2, 6)
+          .getRangeByIndex(i + 2, 7)
           .setText(violation.studentsInfo.toString());
     }
 
-    sheet.getRangeByName('A1:F${violations.length + 1}').autoFitColumns();
+    sheet.getRangeByName('A1:G${violations.length + 1}').autoFitColumns();
 
     // Save and download for web
     final bytes = workbook.saveAsStream();

@@ -134,10 +134,9 @@ class _StudentsIdsCarouselState extends State<_StudentsIdsCarousel> {
         "${ApiUrls.baseApiUrl}${state.violation.images[index].url}";
     return GestureDetector(
       onTap:
-          () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => ImageViewer(imageUrl: imageUrl),
-            ),
+          () => showDialog(
+            context: context,
+            builder: (context) => ImageViewer(imageUrl: imageUrl),
           ),
       child: Hero(
         tag: imageUrl,
