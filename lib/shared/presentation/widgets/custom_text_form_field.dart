@@ -30,7 +30,7 @@ class CustomTextFormField extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final TextInputAction? textInputAction;
   final int? maxLines;
-  final bool enabled;
+  final bool enabled, readOnly;
   final String? initialValue;
   final Iterable<String>? autofillHints;
   const CustomTextFormField({
@@ -55,6 +55,7 @@ class CustomTextFormField extends StatefulWidget {
     this.textInputAction,
     this.maxLines = 1,
     this.enabled = true,
+    this.readOnly = false,
     this.initialValue,
     this.autofillHints,
   });
@@ -75,6 +76,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         autofillHints: widget.autofillHints,
         initialValue: widget.initialValue,
         enabled: widget.enabled,
+        readOnly: widget.readOnly,
         maxLines: widget.maxLines,
         name: (widget.name == null) ? widget.label : widget.name!,
         focusNode: widget.focusNode,

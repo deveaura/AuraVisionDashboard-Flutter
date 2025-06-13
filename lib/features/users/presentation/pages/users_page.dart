@@ -227,7 +227,7 @@ class _UsersPageState extends State<UsersPage> {
                                 Text(
                                   UserRole.values
                                       .firstWhere((r) => r.id == user.roleId)
-                                      .name,
+                                      .displayName,
                                 ),
                               ),
                               DataCell(Text(user.campusArea!.name)),
@@ -377,10 +377,14 @@ class _UsersPageState extends State<UsersPage> {
                 value: null,
                 child: Text(AppStrings.allRoles).tr(),
               ),
-              ...UserRole.values.map(
-                (role) =>
-                    DropdownMenuItem(value: role, child: Text(role.name).tr()),
-              ),
+              ...UserRole.values
+                  .where((role) => role != UserRole.superAdmin)
+                  .map(
+                    (role) => DropdownMenuItem(
+                      value: role,
+                      child: Text(role.displayName).tr(),
+                    ),
+                  ),
             ],
             onChanged: (role) {
               _cubit.changeSelectedRole(context, role: role);

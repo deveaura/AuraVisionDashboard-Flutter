@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -199,5 +201,23 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
         );
       },
     );
+  }
+
+  final _rng = Random();
+
+  String _randomLetters(int length) {
+    const letters = 'abcdefghijklmnopqrstuvwxyz';
+    return List.generate(
+      length,
+      (_) => letters[_rng.nextInt(letters.length)],
+    ).join();
+  }
+
+  String _randomDigits(int length) {
+    return List.generate(length, (_) => _rng.nextInt(10).toString()).join();
+  }
+
+  String generateUsername(String role) {
+    return '$role.${_randomLetters(5)}${_randomDigits(2)}';
   }
 }
