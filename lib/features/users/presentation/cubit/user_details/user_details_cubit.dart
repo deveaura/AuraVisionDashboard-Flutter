@@ -4,8 +4,11 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart';
 
+import '../../../../../core/utilities/failure.dart';
 import '../../../../../shared/data/models/image_model.dart';
+import '../../../../../shared/data/repositories/user_repository.dart';
 import '../../../../campus_areas/data/models/campus_area_model.dart';
 import '../../../../campus_areas/data/repositories/campus_areas_repository.dart';
 import '../../../data/enums/user_role_enum.dart';
@@ -20,8 +23,13 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
 
   final _repository = UserDetailsRepository();
   final _campusRepository = CampusAreasRepository();
+  final _userRepository = UserRepository();
 
-  void init(BuildContext context, {required int? userId}) async {
+  void init(
+    BuildContext context, {
+    required int? userId,
+    bool fetchCurrentUser = false,
+  }) async {
     emit(state.copyWith(status: UserDetailsStatus.loading));
     final campusResult = await _campusRepository.getCampusAreas().run();
     campusResult.fold(
@@ -44,7 +52,12 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
             ),
           );
         } else if (userId != null) {
-          _fetchUser(context, userId: userId, campusAreas: campusAreas);
+          _fetchUser(
+            context,
+            userId: userId,
+            campusAreas: campusAreas,
+            fetchCurrentUser: fetchCurrentUser,
+          );
         } else {
           emit(
             state.copyWith(
@@ -61,8 +74,14 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
     BuildContext context, {
     required int userId,
     required List<CampusAreaModel> campusAreas,
+    bool fetchCurrentUser = false,
   }) async {
-    final result = await _repository.getUser(id: userId).run();
+    final Either<Failure, UserModel> result;
+    if (fetchCurrentUser) {
+      result = await _userRepository.getCurrentUser().run();
+    } else {
+      result = await _repository.getUser(id: userId).run();
+    }
     result.fold(
       (failure) {
         final errorMessage = failure.resolve(context);

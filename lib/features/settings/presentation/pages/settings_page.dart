@@ -17,6 +17,7 @@ import '../../../../shared/presentation/widgets/custom_app_bar.dart';
 import '../../../../shared/presentation/widgets/custom_material_button.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
+import '../../../users/data/enums/user_role_enum.dart';
 import '../../../users/data/models/user_model.dart';
 import '../../../users/presentation/cubit/users/users_cubit.dart';
 import '../cubit/settings_cubit.dart';
@@ -48,10 +49,14 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   late final SettingsCubit cubit;
+  late final bool isAdmin;
+
   @override
   void initState() {
     super.initState();
     cubit = BlocProvider.of<SettingsCubit>(context);
+    final userCubit = BlocProvider.of<UserCubit>(context);
+    isAdmin = userCubit.state.userModel!.roleId == UserRole.admin.id;
   }
 
   @override
@@ -110,12 +115,14 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
 
                     //  Logout button section
-                    20.verticalSpace,
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 5.sp),
-                      child: _buildChangePasswordButton(context),
-                    ),
-                    40.verticalSpace,
+                    if (!isAdmin) ...[
+                      20.verticalSpace,
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 5.sp),
+                        child: _buildChangePasswordButton(context),
+                      ),
+                      40.verticalSpace,
+                    ],
                   ],
                 ),
               ),

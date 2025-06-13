@@ -389,6 +389,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
         width: MediaQuery.sizeOf(context).width,
         height: MediaQuery.sizeOf(context).height,
         marginLeft: 50.w,
+        marginTop: 20.h,
       ),
     );
     try {

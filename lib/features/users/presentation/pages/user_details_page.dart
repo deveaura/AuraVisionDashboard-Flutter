@@ -14,6 +14,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_input_decoration.dart';
 import '../../../../core/theme/app_styles.dart';
 import '../../../../core/utilities/globals.dart';
+import '../../../../shared/presentation/cubit/user/user_cubit.dart';
 import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/custom_material_button.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
@@ -36,6 +37,8 @@ class UserDetailsPage extends StatefulWidget {
 class _UserDetailsPageState extends State<UserDetailsPage> {
   late final UserDetailsCubit _cubit;
   late final UsersCubit _usersCubit;
+  late bool isAdmin;
+
   final _formKey = GlobalKey<FormBuilderState>();
   Uint8List? _pickedImage;
 
@@ -50,7 +53,10 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
     super.initState();
     _cubit = BlocProvider.of<UserDetailsCubit>(context);
     _usersCubit = BlocProvider.of<UsersCubit>(context);
-    _cubit.init(context, userId: widget.userId);
+
+    final userCubit = BlocProvider.of<UserCubit>(context);
+    isAdmin = userCubit.state.userModel!.roleId == UserRole.admin.id;
+    _cubit.init(context, userId: widget.userId, fetchCurrentUser: isAdmin);
   }
 
   @override
@@ -77,8 +83,9 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
           actions: [
             Visibility(
               visible:
-                  GoRouter.of(context).state.uri.queryParameters['profile'] ==
-                  'true',
+                  (GoRouter.of(context).state.uri.queryParameters['profile'] ==
+                          'true' &&
+                      !isAdmin),
               child: IconButton(
                 onPressed: () {
                   context.pushReplacementNamed(

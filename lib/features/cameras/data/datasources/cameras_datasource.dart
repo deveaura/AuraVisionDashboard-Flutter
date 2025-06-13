@@ -21,6 +21,7 @@ class CamerasDatasource {
       queryParameters: {
         if (floor != null) "floor": floor,
         if (search != null) "search": search,
+        "per_page": 15,
       },
     );
     return CamerasByCampusModel.fromMap(result.data['data']);

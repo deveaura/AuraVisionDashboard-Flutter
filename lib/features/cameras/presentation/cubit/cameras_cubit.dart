@@ -17,9 +17,13 @@ class CamerasCubit extends Cubit<CamerasState> {
   final _repository = CamerasRepository();
   final _campusRepository = CampusAreasRepository();
 
-  Future<void> init(BuildContext context) async {
+  Future<void> init(BuildContext context, {int? adminCampusAreaId}) async {
     emit(CamerasState());
-    await loadCampusAreas(context);
+    if (adminCampusAreaId == null) {
+      await loadCampusAreas(context);
+    } else {
+      fetchInitialCameras(context, campusAreaId: adminCampusAreaId);
+    }
   }
 
   Future<void> loadCampusAreas(BuildContext context) async {
@@ -58,12 +62,15 @@ class CamerasCubit extends Cubit<CamerasState> {
     String? search,
     int? floor,
   }) async {
+    final campusArea =
+        (state.campusAreas.isEmpty)
+            ? CampusAreaModel.withIdOnly(campusAreaId)
+            : state.campusAreas.firstWhere((e) => e.id == campusAreaId);
+
     emit(
       state.copyWith(
         status: CamerasStatus.loading,
-        selectedCampusArea: state.campusAreas.firstWhere(
-          (e) => e.id == campusAreaId,
-        ),
+        selectedCampusArea: campusArea,
         searchQuery: search ?? '',
         floorFilter: floor,
         model: null,

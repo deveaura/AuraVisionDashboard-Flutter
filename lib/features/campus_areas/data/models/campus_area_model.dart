@@ -25,6 +25,10 @@ class CampusAreaModel {
     floors: floors ?? this.floors,
   );
 
+  /// Returns a [CampusAreaModel] with the given `id`, while all other attributes are empty [String]
+  factory CampusAreaModel.withIdOnly(int id) =>
+      CampusAreaModel(id: id, name: '', description: '', floors: '');
+
   factory CampusAreaModel.fromJson(String str) =>
       CampusAreaModel.fromMap(json.decode(str));
 

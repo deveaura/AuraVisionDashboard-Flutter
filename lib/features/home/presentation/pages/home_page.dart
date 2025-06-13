@@ -19,6 +19,7 @@ import '../../../logs/presentation/pages/logs_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../statistics/presentation/pages/statistics_page.dart';
 import '../../../token_management/presentation/cubit/token_management_cubit.dart';
+import '../../../users/data/enums/user_role_enum.dart';
 import '../../../users/presentation/pages/users_page.dart';
 import '../../../violations/presentation/pages/violations_page.dart';
 import '../../data/feature_enum.dart';
@@ -35,15 +36,6 @@ class _HomePageState extends State<HomePage> {
   late final PageController _pageController;
   late final HomeCubit _cubit;
   late final UserCubit _userCubit;
-
-  final _pages = [
-    CamerasPage(),
-    CampusAreasPage(),
-    ViolationsPage(),
-    UsersPage(),
-    LogsPage(),
-    StatisticsPage(),
-  ];
 
   @override
   void initState() {
@@ -112,25 +104,38 @@ class _HomePageState extends State<HomePage> {
               ),
             );
           }
-          return Scaffold(
-            appBar: _buildAppBar(),
-            drawer: _buildDrawer(),
-            body: Row(
-              children: [
-                _buildNavigationRail(state.currentPageIndex),
-                Expanded(
-                  child: PageView.builder(
-                    controller: _pageController,
-                    physics: NeverScrollableScrollPhysics(),
-                    onPageChanged: _onPageChanged,
-                    itemCount: _pages.length,
-                    itemBuilder: (context, index) {
-                      return _pages[index];
-                    },
-                  ),
+          final isAdmin = state.userModel!.roleId == UserRole.admin.id;
+          final pages = [
+            CamerasPage(),
+            if (!isAdmin) CampusAreasPage(),
+            ViolationsPage(),
+            if (!isAdmin) UsersPage(),
+            if (!isAdmin) LogsPage(),
+            StatisticsPage(),
+          ];
+          return BlocBuilder<HomeCubit, HomeState>(
+            builder: (context, state) {
+              return Scaffold(
+                appBar: _buildAppBar(),
+                drawer: _buildDrawer(),
+                body: Row(
+                  children: [
+                    _buildNavigationRail(state.currentPageIndex),
+                    Expanded(
+                      child: PageView.builder(
+                        controller: _pageController,
+                        physics: NeverScrollableScrollPhysics(),
+                        onPageChanged: _onPageChanged,
+                        itemCount: pages.length,
+                        itemBuilder: (context, index) {
+                          return pages[index];
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              );
+            },
           );
         },
       ),
@@ -257,6 +262,12 @@ class _HomePageState extends State<HomePage> {
   }
 
   NavigationRail _buildNavigationRail(int selectedIndex) {
+    final adminFeatures = [
+      Feature.cameras,
+      Feature.violations,
+      Feature.statistics,
+    ];
+    final isAdmin = _userCubit.state.userModel!.roleId == UserRole.admin.id;
     return NavigationRail(
       selectedIndex: selectedIndex,
       elevation: 1,
@@ -264,12 +275,20 @@ class _HomePageState extends State<HomePage> {
       labelType: NavigationRailLabelType.all,
       indicatorColor: Theme.of(context).colorScheme.primary,
       destinations: [
-        for (final feature in Feature.values)
-          NavigationRailDestination(
-            icon: Icon(feature.icon),
-            selectedIcon: Icon(feature.selectedIcon),
-            label: Text(feature.name).tr(),
-          ),
+        if (isAdmin)
+          for (final feature in adminFeatures)
+            NavigationRailDestination(
+              icon: Icon(feature.icon),
+              selectedIcon: Icon(feature.selectedIcon),
+              label: Text(feature.name).tr(),
+            )
+        else
+          for (final feature in Feature.values)
+            NavigationRailDestination(
+              icon: Icon(feature.icon),
+              selectedIcon: Icon(feature.selectedIcon),
+              label: Text(feature.name).tr(),
+            ),
       ],
     );
   }

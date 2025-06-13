@@ -51,6 +51,7 @@ class CamerasState extends Equatable {
     CampusAreasStatus? campusAreasStatus,
     String? campusAreasMessage,
     CampusAreaModel? selectedCampusArea,
+    int? adminCampusId,
     String? searchQuery,
     int? floorFilter,
   }) {
