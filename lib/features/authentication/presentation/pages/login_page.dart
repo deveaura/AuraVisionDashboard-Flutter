@@ -178,17 +178,13 @@ class _LoginPageState extends State<LoginPage> {
           ].contains(current.status),
       listener: (context, state) {
         if (state.status == LoginStatus.loginSuccess) {
-          cubit.checkSecurityQuestionsApi();
+          context.goNamed(AppRoutes.home);
         } else if (state.status == LoginStatus.loginError) {
           AppToast.show(
             context: context,
             type: AppToastType.error,
             description: state.message ?? '',
           );
-        } else if (state.status == LoginStatus.securityQuestionsSetupRequired) {
-          context.goNamed(AppRoutes.setupSecurityQuestions);
-        } else if (state.status == LoginStatus.securityQuestionsChecked) {
-          context.goNamed(AppRoutes.home);
         }
       },
     );

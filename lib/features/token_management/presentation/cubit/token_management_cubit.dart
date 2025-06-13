@@ -7,7 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../../core/constants/app_preferences.dart';
 import '../../../../core/utilities/globals.dart';
-import '../../../../shared/data/models/channels_credentials_model.dart';
+import '../../../../shared/data/models/user_credentials_model.dart';
 import '../../../../shared/data/models/tokens_model.dart';
 import '../../data/repositories/token_management_repository.dart';
 
@@ -44,7 +44,7 @@ class TokenManagementCubit extends Cubit<TokenManagementState> {
       key: EncryptedPreferences.tokens,
     );
     final isPusherDataSaved = await _storage.containsKey(
-      key: EncryptedPreferences.pusher,
+      key: EncryptedPreferences.userCredentials,
     );
     if (!isTokensDataSaved || !isPusherDataSaved) {
       await _resolveUnauthorized();
@@ -142,11 +142,11 @@ class TokenManagementCubit extends Cubit<TokenManagementState> {
   }
 
   Future<void> _resolveUnauthorized() async {
-    if (!getIt.isRegistered<TokensModel>()) {
+    if (getIt.isRegistered<TokensModel>()) {
       await getIt.unregister<TokensModel>();
     }
-    if (!getIt.isRegistered<ChannelsCredentialsModel>()) {
-      await getIt.unregister<ChannelsCredentialsModel>();
+    if (getIt.isRegistered<UserCredentialsModel>()) {
+      await getIt.unregister<UserCredentialsModel>();
     }
     await getIt.get<FlutterSecureStorage>().deleteAll();
     emit(LoginRequired());

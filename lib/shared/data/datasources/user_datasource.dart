@@ -1,9 +1,9 @@
-import '../../../../core/constants/api_urls.dart';
-import '../../../../core/services/api_service.dart';
-import '../../../../core/utilities/globals.dart';
-import '../../../users/data/models/user_model.dart';
+import '../../../core/constants/api_urls.dart';
+import '../../../core/services/api_service.dart';
+import '../../../core/utilities/globals.dart';
+import '../../../features/users/data/models/user_model.dart';
 
-class HomeDatasource {
+class UserDatasource {
   Future<UserModel> getCurrentUser() async {
     final result = await ApiService.get(
       url: ApiUrls.userProfile,

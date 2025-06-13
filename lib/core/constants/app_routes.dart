@@ -5,4 +5,5 @@ class AppRoutes {
   static const forgotPassword = 'forgot_password';
   static const home = 'home';
   static const userDetails = 'user_details';
+  static const violationDetails = 'violation_details';
 }

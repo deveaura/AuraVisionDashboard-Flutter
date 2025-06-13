@@ -1,13 +1,9 @@
-// lib/features/campus_areas/presentation/pages/campus_areas_page.dart
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
@@ -17,6 +13,8 @@ import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../../campus_areas/data/models/campus_area_model.dart';
 import '../../../token_management/presentation/cubit/token_management_cubit.dart';
 import '../cubit/campus_areas_cubit.dart';
+import '../widgets/delete_campus_dialog.dart';
+import '../widgets/manage_campus_area_dialog.dart';
 
 part '../widgets/send_broadcast_dialog.dart';
 
@@ -55,7 +53,7 @@ class _CampusAreasPageState extends State<CampusAreasPage> {
           actionsPadding: EdgeInsets.symmetric(horizontal: 80.w),
           actions: [
             FilledButton.icon(
-              onPressed: () => _showAddEditDialog(context),
+              onPressed: () => ManageCampusAreaDialog.show(context),
               style: ButtonStyle(
                 shape: WidgetStatePropertyAll(
                   RoundedRectangleBorder(
@@ -147,18 +145,18 @@ class _CampusAreasPageState extends State<CampusAreasPage> {
                                       tooltip: AppStrings.edit,
                                       icon: const Icon(Icons.edit),
                                       onPressed:
-                                          () => _showAddEditDialog(
+                                          () => ManageCampusAreaDialog.show(
                                             context,
-                                            campusArea: campusArea,
+                                            campusAreaModel: campusArea,
                                           ),
                                     ),
                                     IconButton(
                                       tooltip: AppStrings.delete,
-                                      icon: const Icon(Icons.delete),
+                                      icon: Icon(Icons.delete),
                                       onPressed:
-                                          () => _showDeleteConfirmationDialog(
+                                          () => DeleteCampusAreaDialog.show(
                                             context,
-                                            campusArea,
+                                            campusAreaModel: campusArea,
                                           ),
                                     ),
                                     // Send notification button
@@ -185,181 +183,6 @@ class _CampusAreasPageState extends State<CampusAreasPage> {
           ),
         ),
       ),
-    );
-  }
-
-  Future<void> _showAddEditDialog(
-    BuildContext context, {
-    CampusAreaModel? campusArea,
-  }) async {
-    final isEditing = campusArea != null;
-    final formKey = GlobalKey<FormBuilderState>();
-
-    final nameController = TextEditingController(text: campusArea?.name ?? '');
-    final descriptionController = TextEditingController(
-      text: campusArea?.description ?? '',
-    );
-    final floorsController = TextEditingController(
-      text: campusArea?.floors.toString() ?? '',
-    );
-
-    await showDialog(
-      context: context,
-      builder:
-          (_) => BlocProvider.value(
-            value: BlocProvider.of<CampusAreasCubit>(context),
-            child: AlertDialog(
-              title:
-                  Text(
-                    isEditing
-                        ? AppStrings.editCampusArea
-                        : AppStrings.addCampusArea,
-                  ).tr(),
-              content: SizedBox(
-                width: 400.w,
-                child: FormBuilder(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CustomTextFormField(
-                        name: 'name',
-                        label: AppStrings.name,
-                        controller: nameController,
-                        validator: FormBuilderValidators.required(
-                          errorText: AppStrings.errorEmpty.tr(),
-                        ),
-                      ),
-                      SizedBox(height: 20.h),
-                      CustomTextFormField(
-                        name: 'description',
-                        label: AppStrings.description,
-                        controller: descriptionController,
-                        maxLines: 3,
-                        validator: FormBuilderValidators.required(
-                          errorText: AppStrings.errorEmpty.tr(),
-                        ),
-                      ),
-                      SizedBox(height: 20.h),
-                      CustomTextFormField(
-                        name: 'floors',
-                        label: AppStrings.floors,
-                        controller: floorsController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        validator: FormBuilderValidators.compose([
-                          FormBuilderValidators.required(
-                            errorText: AppStrings.errorEmpty.tr(),
-                          ),
-                          FormBuilderValidators.integer(
-                            errorText: AppStrings.invalidNumber.tr(),
-                          ),
-                          FormBuilderValidators.min(
-                            1,
-                            errorText: AppStrings.minFloorsError.tr(),
-                          ),
-                        ]),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => context.pop(),
-                  child: Text(AppStrings.cancel).tr(),
-                ),
-                BlocConsumer<CampusAreasCubit, CampusAreasState>(
-                  listener: (context, state) {
-                    final success = [
-                      CampusAreasStatus.added,
-                      CampusAreasStatus.updated,
-                    ].contains(state.status);
-
-                    if (success) context.pop();
-                  },
-                  builder: (context, state) {
-                    return CustomMaterialButton(
-                      onPressed: () {
-                        if (formKey.currentState?.saveAndValidate() ?? false) {
-                          final name = nameController.text.trim();
-                          final description = descriptionController.text.trim();
-                          final floors = floorsController.text.trim();
-
-                          if (isEditing) {
-                            final updatedCampusArea = campusArea.copyWith(
-                              name: name,
-                              description: description,
-                              floors: floors,
-                            );
-                            _cubit.updateCampusArea(
-                              context,
-                              updatedArea: updatedCampusArea,
-                            );
-                          } else {
-                            _cubit.addCampusArea(
-                              context,
-                              name: name,
-                              description: description,
-                              floors: floors,
-                            );
-                          }
-                        }
-                      },
-                      label: isEditing ? AppStrings.save : AppStrings.add,
-                      isLoading: state.status == CampusAreasStatus.submitting,
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-    );
-  }
-
-  Future<void> _showDeleteConfirmationDialog(
-    BuildContext context,
-    CampusAreaModel campusArea,
-  ) async {
-    await showDialog(
-      context: context,
-      builder:
-          (_) => BlocProvider.value(
-            value: BlocProvider.of<CampusAreasCubit>(context),
-            child: AlertDialog(
-              title: Text(AppStrings.deleteCampusArea).tr(),
-              content:
-                  Text(
-                    '${AppStrings.deleteConfirmation} "${campusArea.name}"?',
-                  ).tr(),
-              actions: [
-                TextButton(
-                  onPressed: () => context.pop(),
-                  child: Text(AppStrings.cancel).tr(),
-                ),
-                BlocConsumer<CampusAreasCubit, CampusAreasState>(
-                  listener: (context, state) {
-                    if (state.status == CampusAreasStatus.deleted) {
-                      context.pop();
-                    }
-                  },
-                  builder: (context, state) {
-                    return CustomMaterialButton(
-                      onPressed:
-                          () => _cubit.deleteCampusArea(
-                            context,
-                            campusAreaId: campusArea.id,
-                          ),
-                      label: AppStrings.delete,
-                      isLoading: state.status == CampusAreasStatus.submitting,
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
     );
   }
 }

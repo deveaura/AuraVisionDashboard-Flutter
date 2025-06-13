@@ -11,12 +11,12 @@ import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
 import '../../../../shared/presentation/cubit/theme/theme_cubit.dart';
+import '../../../../shared/presentation/cubit/user/user_cubit.dart';
 import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/custom_app_bar.dart';
 import '../../../../shared/presentation/widgets/custom_material_button.dart';
 import '../../../../shared/presentation/widgets/custom_text_form_field.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
-import '../../../home/presentation/cubit/home_cubit.dart';
 import '../../../users/data/models/user_model.dart';
 import '../../../users/presentation/cubit/users/users_cubit.dart';
 import '../cubit/settings_cubit.dart';
@@ -31,7 +31,7 @@ class SettingsPage extends StatefulWidget {
         return MultiBlocProvider(
           providers: [
             BlocProvider(create: (context) => SettingsCubit()),
-            BlocProvider.value(value: BlocProvider.of<HomeCubit>(context)),
+            BlocProvider.value(value: BlocProvider.of<UserCubit>(context)),
             BlocProvider.value(value: BlocProvider.of<UsersCubit>(context)),
           ],
           child: SettingsPage(),
@@ -219,7 +219,7 @@ class _SettingsPageState extends State<SettingsPage> {
           );
         }
       },
-      child: BlocBuilder<HomeCubit, HomeState>(
+      child: BlocBuilder<UserCubit, UserState>(
         builder: (context, state) {
           return ListTile(
             onTap: () {
@@ -261,7 +261,7 @@ class _SettingsPageState extends State<SettingsPage> {
       builder: (dialogContext) {
         return MultiBlocProvider(
           providers: [
-            BlocProvider.value(value: BlocProvider.of<HomeCubit>(context)),
+            BlocProvider.value(value: BlocProvider.of<UserCubit>(context)),
             BlocProvider.value(value: BlocProvider.of<UsersCubit>(context)),
           ],
           child: AlertDialog(

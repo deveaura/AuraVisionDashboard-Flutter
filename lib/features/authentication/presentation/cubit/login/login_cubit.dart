@@ -10,7 +10,7 @@ import '../../../../../core/constants/app_strings.dart';
 import '../../../../../core/utilities/failure.dart';
 import '../../../../../core/utilities/globals.dart';
 import '../../../../../shared/data/models/tokens_model.dart';
-import '../../../../../shared/data/models/channels_credentials_model.dart';
+import '../../../../../shared/data/models/user_credentials_model.dart';
 import '../../../../token_management/data/repositories/token_management_repository.dart';
 import '../../../data/repositories/auth_repository.dart';
 
@@ -20,7 +20,7 @@ class LoginCubit extends Cubit<LoginState> {
   LoginCubit() : super(LoginState(LoginStatus.initial));
 
   final _repository = AuthRepository();
-  final _authorizationRepository = TokenManagementRepository();
+  final _tokenManagementRepository = TokenManagementRepository();
   final _storage = getIt.get<FlutterSecureStorage>();
 
   final formKey = GlobalKey<FormBuilderState>();
@@ -54,7 +54,7 @@ class LoginCubit extends Cubit<LoginState> {
       },
       (model) async {
         await _saveTokensInfo(model.data.tokensModel);
-        await _saveChannelsCredentials(model.data.channelsModel);
+        await _saveUserCredentials(model.data.credentialsModel);
         emit(state.copyWith(status: LoginStatus.loginSuccess));
       },
     );
@@ -67,11 +67,9 @@ class LoginCubit extends Cubit<LoginState> {
     );
   }
 
-  Future<void> _saveChannelsCredentials(
-    ChannelsCredentialsModel userModel,
-  ) async {
+  Future<void> _saveUserCredentials(UserCredentialsModel userModel) async {
     await _storage.write(
-      key: EncryptedPreferences.pusher,
+      key: EncryptedPreferences.userCredentials,
       value: userModel.toJson(),
     );
   }
@@ -79,7 +77,7 @@ class LoginCubit extends Cubit<LoginState> {
   Future<void> checkSecurityQuestionsApi() async {
     emit(state.copyWith(status: LoginStatus.loading));
     final result =
-        await _authorizationRepository.checkSecurityQuestions().run();
+        await _tokenManagementRepository.checkSecurityQuestions().run();
     result.fold(
       (failure) {
         emit(

@@ -2,12 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fpdart/fpdart.dart';
 
-import '../../../../core/utilities/failure.dart';
-import '../../../users/data/models/user_model.dart';
-import '../datasources/home_datasource.dart';
+import '../../../core/utilities/failure.dart';
+import '../../../features/users/data/models/user_model.dart';
+import '../datasources/user_datasource.dart';
 
-class HomeRepository {
-  final _datasource = HomeDatasource();
+class UserRepository {
+  final _datasource = UserDatasource();
 
   TaskEither<Failure, UserModel> getCurrentUser() {
     return TaskEither.tryCatch(

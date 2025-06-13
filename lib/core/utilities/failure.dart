@@ -71,7 +71,7 @@ sealed class Failure {
   }
 
   /// If [Failure] is of type [UnauthorizedError] or [NetworkError], this method
-  /// shows `CheckAuthorizationWidget` dialog for checking the network status and
+  /// shows `TokenManagementWidget` dialog for checking the network status and
   /// refreshing the access token. Then, it returns an empty `String`. Otherwise,
   /// [Failure] gets returned as a `String`.
   String resolve(BuildContext context) {

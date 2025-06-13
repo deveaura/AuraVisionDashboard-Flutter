@@ -428,6 +428,7 @@ class _UsersPageState extends State<UsersPage> {
                     CustomTextFormField(
                       name: 'password',
                       label: AppStrings.newPassword,
+                      labelMode: LabelMode.labelText,
                       controller: passwordController,
                       obscureText: true,
                       validator: FormBuilderValidators.compose([
@@ -439,6 +440,7 @@ class _UsersPageState extends State<UsersPage> {
                     CustomTextFormField(
                       name: 'confirmPassword',
                       label: AppStrings.confirmPassword,
+                      labelMode: LabelMode.labelText,
                       controller: confirmPasswordController,
                       obscureText: true,
                       validator: FormBuilderValidators.compose([
@@ -458,8 +460,15 @@ class _UsersPageState extends State<UsersPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(AppStrings.cancel).tr(),
+                child:
+                    Text(
+                      AppStrings.cancel,
+                      style: AppStyles.f18w400.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ).tr(),
               ),
+              5.horizontalSpace,
               BlocConsumer<UsersCubit, UsersState>(
                 listener: (context, state) {
                   if (state.status == UsersStatus.passwordChanged) {
@@ -513,8 +522,15 @@ class _UsersPageState extends State<UsersPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(AppStrings.cancel).tr(),
+                child:
+                    Text(
+                      AppStrings.cancel,
+                      style: AppStyles.f18w400.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ).tr(),
               ),
+              5.horizontalSpace,
               BlocConsumer<UsersCubit, UsersState>(
                 listener: (context, state) {
                   if (state.status == UsersStatus.statusChanged) {

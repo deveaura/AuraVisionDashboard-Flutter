@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import '../../../../../shared/data/models/tokens_model.dart';
-import '../../../../../shared/data/models/channels_credentials_model.dart';
+import '../../../../../shared/data/models/user_credentials_model.dart';
 
 class LoginModel {
   final bool success;
@@ -40,16 +40,16 @@ class LoginModel {
 }
 
 class Data {
-  final ChannelsCredentialsModel channelsModel;
+  final UserCredentialsModel credentialsModel;
   final TokensModel tokensModel;
 
-  Data({required this.channelsModel, required this.tokensModel});
+  Data({required this.credentialsModel, required this.tokensModel});
 
   Data copyWith({
-    ChannelsCredentialsModel? channelsModel,
+    UserCredentialsModel? channelsModel,
     TokensModel? tokensModel,
   }) => Data(
-    channelsModel: channelsModel ?? this.channelsModel,
+    credentialsModel: channelsModel ?? this.credentialsModel,
     tokensModel: tokensModel ?? this.tokensModel,
   );
 
@@ -58,12 +58,12 @@ class Data {
   String toJson() => json.encode(toMap());
 
   factory Data.fromMap(Map<String, dynamic> json) => Data(
-    channelsModel: ChannelsCredentialsModel.fromMap(json),
+    credentialsModel: UserCredentialsModel.fromMap(json),
     tokensModel: TokensModel.fromMap(json),
   );
 
   Map<String, dynamic> toMap() => {
-    ...channelsModel.toMap(),
+    ...credentialsModel.toMap(),
     ...tokensModel.toMap(),
   };
 }

@@ -1,6 +1,5 @@
-import 'dart:typed_data';
-
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
@@ -417,9 +416,11 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
     return FormBuilderDropdown<UserRole>(
       name: AppStrings.role,
       initialValue: UserRole.security,
-      decoration: AppInputDecoration(
-        context,
-      ).copyWith(labelText: AppStrings.role.tr()),
+      isDense: false,
+      decoration: AppInputDecoration(context).copyWith(
+        labelText: AppStrings.role.tr(),
+        contentPadding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 8.sp),
+      ),
       dropdownColor: Theme.of(context).colorScheme.primaryContainer,
       borderRadius: BorderRadius.circular(16.r),
       items:
@@ -428,7 +429,13 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
               .map(
                 (role) => DropdownMenuItem(
                   value: role,
-                  child: Text(role.displayName).tr(),
+                  child:
+                      Text(
+                        role.displayName,
+                        style: AppStyles.f18w400.copyWith(
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ).tr(),
                 ),
               )
               .toList(),
@@ -452,16 +459,25 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
   ) {
     return FormBuilderDropdown<CampusAreaModel>(
       name: AppStrings.campusArea,
-      decoration: AppInputDecoration(
-        context,
-      ).copyWith(labelText: AppStrings.campusArea.tr()),
+      isDense: false,
+      decoration: AppInputDecoration(context).copyWith(
+        labelText: AppStrings.campusArea.tr(),
+        contentPadding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 8.sp),
+      ),
       dropdownColor: Theme.of(context).colorScheme.primaryContainer,
       borderRadius: BorderRadius.circular(16.r),
       items:
           state.campusAreas
               .map(
-                (campus) =>
-                    DropdownMenuItem(value: campus, child: Text(campus.name)),
+                (campus) => DropdownMenuItem(
+                  value: campus,
+                  child: Text(
+                    campus.name,
+                    style: AppStyles.f18w400.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                ),
               )
               .toList(),
       validator: FormBuilderValidators.required(),

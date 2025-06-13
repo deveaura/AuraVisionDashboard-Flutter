@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/authentication/authentication.dart';
@@ -13,14 +12,14 @@ import '../../features/token_management/data/repositories/token_management_repos
 import '../../features/home/home.dart';
 import '../../features/users/users.dart';
 import '../../features/violations/violations.dart';
-import '../constants/app_preferences.dart';
+import '../../shared/presentation/cubit/user/user_cubit.dart';
 import '../constants/app_routes.dart';
+import '../utilities/dialog_page.dart';
 import '../utilities/globals.dart';
 import '../utilities/transition_factory.dart';
 
 class AppRouter {
-  static final _storage = getIt.get<FlutterSecureStorage>();
-
+  static final _tokenManagementRepo = TokenManagementRepository();
   static final goRouter = GoRouter(
     initialLocation: '/${AppRoutes.splashScreen}',
     routes: <RouteBase>[
@@ -62,20 +61,13 @@ class AppRouter {
             child: SecurityQuestionsPage(),
           ),
         ),
-        redirect: (context, state) async {
-          final repo = TokenManagementRepository();
-          final result = await repo.checkSecurityQuestions().run();
-          return result.fold(
-            (failure) => null,
-            (success) => '/${AppRoutes.splashScreen}',
-          );
-        },
       ),
       ShellRoute(
         builder:
             (context, state, child) => MultiBlocProvider(
               providers: [
                 BlocProvider(create: (context) => HomeCubit()),
+                BlocProvider(create: (context) => UserCubit()),
                 BlocProvider(create: (context) => CampusAreasCubit()),
                 BlocProvider(create: (context) => CamerasCubit()),
                 BlocProvider(create: (context) => UsersCubit()),
@@ -147,32 +139,65 @@ class AppRouter {
                   return '/';
                 },
               ),
+              // TODO: work on this route
+              GoRoute(
+                name: AppRoutes.violationDetails,
+                path: AppRoutes.violationDetails,
+                pageBuilder:
+                    (context, state) => DialogPage<void>(
+                      name: AppRoutes.violationDetails,
+                      builder: (_) => ViolationDetailsPage(),
+                    ),
+              ),
             ],
           ),
         ],
       ),
     ],
     redirect: (context, state) async {
-      final isLoggedIn =
-          (await _storage.read(key: EncryptedPreferences.tokens))?.isNotEmpty ??
-          false;
-      final isLoggingIn = state.uri == Uri.parse('/${AppRoutes.login}');
+      // If route is splash screen, allow it right away
+      if (state.uri == Uri.parse('/${AppRoutes.splashScreen}')) return null;
+
+      bool isLoggedIn;
+      try {
+        isLoggedIn = (await getAuthTokens()).accessToken.isNotEmpty;
+      } catch (e) {
+        isLoggedIn = false;
+      }
       final isInForgotPassword =
           state.uri ==
           Uri.parse('/${AppRoutes.login}/${AppRoutes.forgotPassword}');
 
-      // If not logged in and not on login page, redirect to login
-      if (!isLoggedIn && !isLoggingIn && !isInForgotPassword) {
+      // If not logged in and is not on forgot password, redirect to login
+      if (!isLoggedIn && !isInForgotPassword) {
         return '/${AppRoutes.login}';
       }
 
-      // If logged in and on login page, redirect to home
-      if (isLoggedIn && isLoggingIn) {
-        return '/';
+      // If not logged in and is on forgot password, allow it
+      if (!isLoggedIn && isInForgotPassword) {
+        return null;
       }
 
-      // Allow the routing to continue
-      return null;
+      final questionsPath = '/${AppRoutes.setupSecurityQuestions}';
+      final result = await _tokenManagementRepo.checkSecurityQuestions().run();
+      return result.fold<String?>(
+        // If user did not setup their security questions, take them to that page
+        (failure) {
+          if (state.uri != Uri.parse(questionsPath)) {
+            return questionsPath;
+          } else {
+            return null;
+          }
+        },
+        // Otherwise, allow routing to continue
+        (success) {
+          if (state.uri == Uri.parse(questionsPath)) {
+            return '/';
+          } else {
+            return null;
+          }
+        },
+      );
     },
   );
 }

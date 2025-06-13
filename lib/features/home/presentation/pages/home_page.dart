@@ -10,6 +10,7 @@ import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../shared/presentation/cubit/user/user_cubit.dart';
 import '../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../cameras/presentation/pages/cameras_page.dart';
@@ -20,7 +21,7 @@ import '../../../statistics/presentation/pages/statistics_page.dart';
 import '../../../token_management/presentation/cubit/token_management_cubit.dart';
 import '../../../users/presentation/pages/users_page.dart';
 import '../../../violations/presentation/pages/violations_page.dart';
-import '../../data/enums/feature_enum.dart';
+import '../../data/feature_enum.dart';
 import '../cubit/home_cubit.dart';
 
 class HomePage extends StatefulWidget {
@@ -33,6 +34,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late final PageController _pageController;
   late final HomeCubit _cubit;
+  late final UserCubit _userCubit;
 
   final _pages = [
     CamerasPage(),
@@ -48,7 +50,8 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _pageController = PageController();
     _cubit = context.read<HomeCubit>();
-    _cubit.init(context);
+    _userCubit = context.read<UserCubit>();
+    _userCubit.init(context);
   }
 
   @override
@@ -73,15 +76,15 @@ class _HomePageState extends State<HomePage> {
         BlocListener<TokenManagementCubit, TokenManagementState>(
           listener: (context, state) {
             if (state is Authenticated &&
-                (_cubit.state.status == HomeStatus.logoutError ||
-                    _cubit.state.status == HomeStatus.fetchingError)) {
-              _cubit.init(context);
+                (_userCubit.state.status == UserStatus.logoutError ||
+                    _userCubit.state.status == UserStatus.fetchingError)) {
+              _userCubit.init(context);
             }
           },
         ),
-        BlocListener<HomeCubit, HomeState>(
+        BlocListener<UserCubit, UserState>(
           listener: (context, state) {
-            if (state.status == HomeStatus.fetchingError) {
+            if (state.status == UserStatus.fetchingError) {
               if (state.errorMessage == null || state.errorMessage!.isEmpty) {
                 return;
               }
@@ -94,12 +97,12 @@ class _HomePageState extends State<HomePage> {
           },
         ),
       ],
-      child: BlocBuilder<HomeCubit, HomeState>(
+      child: BlocBuilder<UserCubit, UserState>(
         builder: (context, state) {
-          if (state.status == HomeStatus.fetchingUserDetails) {
+          if (state.status == UserStatus.fetchingUserDetails) {
             return Scaffold(body: LoadingDialog());
           }
-          if (state.status == HomeStatus.fetchingError) {
+          if (state.status == UserStatus.fetchingError) {
             return Scaffold(
               body: Center(
                 child: Text(
@@ -156,7 +159,7 @@ class _HomePageState extends State<HomePage> {
 
   Drawer _buildDrawer() {
     return Drawer(
-      child: BlocBuilder<HomeCubit, HomeState>(
+      child: BlocBuilder<UserCubit, UserState>(
         builder: (context, state) {
           return Column(
             children: [
@@ -212,16 +215,16 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
               ),
-              BlocListener<HomeCubit, HomeState>(
+              BlocListener<UserCubit, UserState>(
                 listener: (context, state) {
-                  if (state.status == HomeStatus.loggingOut) {
+                  if (state.status == UserStatus.loggingOut) {
                     LoadingDialog.show(context);
                   }
-                  if (state.status == HomeStatus.loggedOut) {
+                  if (state.status == UserStatus.loggedOut) {
                     context.pop();
                     context.goNamed(AppRoutes.splashScreen);
                   }
-                  if (state.status == HomeStatus.logoutError) {
+                  if (state.status == UserStatus.logoutError) {
                     context.pop();
                     if (state.errorMessage == null ||
                         state.errorMessage!.isEmpty) {
@@ -242,7 +245,7 @@ class _HomePageState extends State<HomePage> {
                       AppStrings.logout,
                       style: TextStyle(color: Colors.red, fontSize: 16.sp),
                     ),
-                    onTap: () => context.read<HomeCubit>().logout(),
+                    onTap: () => context.read<UserCubit>().logout(),
                   ),
                 ),
               ),

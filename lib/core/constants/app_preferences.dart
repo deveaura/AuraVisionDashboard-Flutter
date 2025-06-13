@@ -7,5 +7,5 @@ class AppPreferences {
 
 class EncryptedPreferences {
   static const tokens = 'tokens';
-  static const pusher = 'pusher';
+  static const userCredentials = 'user_credentials';
 }
