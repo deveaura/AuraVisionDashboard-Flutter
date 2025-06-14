@@ -389,10 +389,11 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
 
       currentRole = (userRole == UserRole.admin) ? "Admin" : "Security";
     } else {
-      final userRole = _formKey.currentState!.value[AppStrings.role];
+      final userRole = UserRole.values.firstWhere(
+        (e) => e.id == state.user!.roleId,
+      );
 
-      currentRole =
-          (userRole == UserRole.admin.displayName) ? "Admin" : "Security";
+      currentRole = (userRole == UserRole.admin) ? "Admin" : "Security";
     }
 
     final username = _cubit.generateUsername(currentRole);

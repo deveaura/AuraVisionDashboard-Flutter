@@ -17,9 +17,7 @@ class TokenManagementWidget extends StatefulWidget {
 
   static Future<void> show(BuildContext context, {Widget? child}) async {
     // Check if dialog is already showing
-    if (_isShowing) {
-      return;
-    }
+    if (_isShowing) return;
 
     _isShowing = true;
 

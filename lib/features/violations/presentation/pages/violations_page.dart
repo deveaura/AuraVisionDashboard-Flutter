@@ -238,8 +238,16 @@ class _ViolationsPageState extends State<ViolationsPage> {
                 child: Text(AppStrings.allViolationTypes).tr(),
               ),
               ...ViolationTypes.values.map(
-                (type) =>
-                    DropdownMenuItem(value: type, child: Text(type.name).tr()),
+                (type) => DropdownMenuItem(
+                  value: type,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildLeadingListTileIcon(context, asset: type.asset),
+                      Text(type.name).tr(),
+                    ],
+                  ),
+                ),
               ),
             ],
             onChanged: (value) {
@@ -249,6 +257,24 @@ class _ViolationsPageState extends State<ViolationsPage> {
             borderRadius: BorderRadius.circular(12.r),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildLeadingListTileIcon(
+    BuildContext context, {
+    required String asset,
+  }) {
+    return Padding(
+      padding: EdgeInsetsDirectional.only(top: 2.5.sp, start: 5.sp, end: 10.sp),
+      child: SvgPicture.asset(
+        asset,
+        width: 20.sp,
+        height: 20.sp,
+        colorFilter: ColorFilter.mode(
+          Theme.of(context).colorScheme.primary,
+          BlendMode.srcIn,
+        ),
       ),
     );
   }
@@ -419,7 +445,7 @@ class _ViolationsPageState extends State<ViolationsPage> {
                     onPressed:
                         () => ViolationDetailsPage.show(
                           context,
-                          violationModel: violation,
+                          violationId: violation.id,
                         ),
                   ),
                 ),

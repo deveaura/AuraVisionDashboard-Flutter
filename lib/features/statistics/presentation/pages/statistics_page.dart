@@ -1,11 +1,14 @@
+import 'dart:js_interop';
+
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_to_pdf/flutter_to_pdf.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pdf/widgets.dart' as pdf;
-import 'package:printing/printing.dart';
+import 'package:web/web.dart' as web;
 
 import '../../../../../../core/constants/app_strings.dart';
 import '../../../../../../core/theme/app_styles.dart';
@@ -409,11 +412,24 @@ class _StatisticsPageState extends State<StatisticsPage> {
         doc.addPage(secondPage);
       }
 
+      // Save and download PDF file
       final pdfBytes = await doc.save();
-      await Printing.sharePdf(
-        bytes: pdfBytes,
-        filename: 'statistics_${formatDateTime(DateTime.now())}.pdf',
+      final buffer = Uint8List.fromList(pdfBytes).buffer.toJS;
+
+      final blob = web.Blob(
+        JSArray.withLength(1)..[0] = buffer,
+        web.BlobPropertyBag(type: 'application/pdf'),
       );
+
+      final url = web.URL.createObjectURL(blob);
+      web.HTMLAnchorElement()
+        ..href = url
+        ..setAttribute(
+          'download',
+          'statistics_${formatDateTime(DateTime.now())}.pdf',
+        )
+        ..click();
+      web.URL.revokeObjectURL(url);
     } catch (e) {
       if (!originalContext.mounted) return;
       AppToast.show(
@@ -421,6 +437,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
         type: AppToastType.error,
         description: AppStrings.failedToExport,
       );
+      debugPrint(e.toString());
     }
   }
 }

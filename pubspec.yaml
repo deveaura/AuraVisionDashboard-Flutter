@@ -1,7 +1,7 @@
 name: aura_vision_dashboard
 description: "University campus security at your finger tips"
 publish_to: 'none'
-version: 0.1.9
+version: 0.1.15
 
 environment:
   sdk: ^3.7.2
@@ -47,7 +47,6 @@ dependencies:
   syncfusion_flutter_xlsio: ^28.2.12
   fl_chart: ^1.0.0
   flutter_to_pdf: ^0.4.0
-  printing: ^5.14.2
   pdf: ^3.11.3
 
 dev_dependencies:

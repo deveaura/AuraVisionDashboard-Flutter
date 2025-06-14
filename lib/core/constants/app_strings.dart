@@ -44,6 +44,7 @@ class AppStrings {
   static const noNotes = "No notes here";
   static const universityIdNumber = "University ID";
   static const noStudentsAddedYet = "No students added";
+  static const failedFetchViolation = "Failed to fetch violation details";
 
   // Violations
   static const noViolationsFound = "No violations found";

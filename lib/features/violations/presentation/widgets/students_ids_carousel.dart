@@ -29,12 +29,12 @@ class _StudentsIdsCarouselState extends State<_StudentsIdsCarousel> {
       builder: (context, state) {
         final List<Widget> carouselItems = [];
 
-        for (var i = 0; i < (state.violation.studentsInfo.length); i++) {
+        for (var i = 0; i < (state.violation!.studentsInfo.length); i++) {
           carouselItems.add(_buildUniversityId(context, state, index: i));
         }
 
         if (!cubit.isViolationPending()) {
-          for (var i = 0; i < state.violation.images.length; i++) {
+          for (var i = 0; i < state.violation!.images.length; i++) {
             carouselItems.add(_buildPersonalIdImage(context, state, index: i));
           }
         }
@@ -100,7 +100,7 @@ class _StudentsIdsCarouselState extends State<_StudentsIdsCarousel> {
           ).tr(),
           30.verticalSpace,
           Text(
-            state.violation.studentsInfo[index],
+            state.violation!.studentsInfo[index],
             style: AppStyles.f18w400.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
@@ -131,7 +131,7 @@ class _StudentsIdsCarouselState extends State<_StudentsIdsCarousel> {
     int index,
   ) {
     final imageUrl =
-        "${ApiUrls.baseApiUrl}${state.violation.images[index].url}";
+        "${ApiUrls.baseApiUrl}${state.violation!.images[index].url}";
     return GestureDetector(
       onTap:
           () => showDialog(

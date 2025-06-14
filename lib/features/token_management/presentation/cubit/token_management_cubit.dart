@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../../core/constants/app_preferences.dart';
+import '../../../../core/utilities/failure.dart';
 import '../../../../core/utilities/globals.dart';
 import '../../../../shared/data/models/user_credentials_model.dart';
 import '../../../../shared/data/models/tokens_model.dart';
@@ -132,8 +133,15 @@ class TokenManagementCubit extends Cubit<TokenManagementState> {
   Future<void> checkSecurityQuestionsApi() async {
     final result = await _repository.checkSecurityQuestions().run();
     result.fold(
-      (failure) {
-        emit(SecurityQuestionsSetupRequired());
+      (failure) async {
+        if (failure is UnauthorizedError) {
+          final tokensModel = await getAuthTokens();
+          emit(
+            TokenRefreshRequired(currentRefreshToken: tokensModel.refreshToken),
+          );
+        } else {
+          emit(SecurityQuestionsSetupRequired());
+        }
       },
       (_) {
         emit(CheckedSecurityQuestions());

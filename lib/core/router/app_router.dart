@@ -15,6 +15,7 @@ import '../../features/violations/violations.dart';
 import '../../shared/presentation/cubit/user/user_cubit.dart';
 import '../constants/app_routes.dart';
 import '../utilities/dialog_page.dart';
+import '../utilities/failure.dart';
 import '../utilities/globals.dart';
 import '../utilities/transition_factory.dart';
 
@@ -146,7 +147,7 @@ class AppRouter {
                 pageBuilder:
                     (context, state) => DialogPage<void>(
                       name: AppRoutes.violationDetails,
-                      builder: (_) => ViolationDetailsPage(),
+                      builder: (_) => ViolationDetailsPage(violationId: 9),
                     ),
               ),
             ],
@@ -183,7 +184,9 @@ class AppRouter {
       return result.fold<String?>(
         // If user did not setup their security questions, take them to that page
         (failure) {
-          if (state.uri != Uri.parse(questionsPath)) {
+          if (failure is UnauthorizedError) {
+            return '/${AppRoutes.splashScreen}';
+          } else if (state.uri != Uri.parse(questionsPath)) {
             return questionsPath;
           } else {
             return null;

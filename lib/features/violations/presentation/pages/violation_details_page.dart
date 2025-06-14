@@ -16,13 +16,16 @@ import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_styles.dart';
 import '../../../../core/utilities/globals.dart';
+import '../../../../shared/presentation/cubit/user/user_cubit.dart';
 import '../../../../shared/presentation/widgets/fade_shader_mask.dart';
 import '../../../../shared/presentation/widgets/image_viewer.dart';
+import '../../../../shared/presentation/widgets/loading_dialog.dart';
 import '../../../../shared/presentation/widgets/network_image_preview.dart';
 import '../../../../shared/presentation/widgets/custom_app_bar.dart';
 import '../../../cameras/presentation/widgets/live_feed_dialog.dart';
+import '../../../token_management/presentation/cubit/token_management_cubit.dart';
+import '../../../users/data/enums/user_role_enum.dart';
 import '../../data/enums/violation_types_enum.dart';
-import '../../data/models/violation_model.dart';
 import '../cubit/violation_details/violation_details_cubit.dart';
 import '../cubit/violations/violations_cubit.dart';
 
@@ -33,28 +36,26 @@ part '../widgets/violation_info_row.dart';
 class ViolationDetailsPage extends StatefulWidget {
   static Future<void> show(
     BuildContext context, {
-    required ViolationModel violationModel,
+    required int violationId,
   }) async {
     return await showDialog(
       context: context,
       builder:
           (_) => MultiBlocProvider(
             providers: [
-              BlocProvider(
-                create: (context) {
-                  return ViolationDetailsCubit(violation: violationModel);
-                },
-              ),
+              BlocProvider(create: (context) => ViolationDetailsCubit()),
+              BlocProvider.value(value: BlocProvider.of<UserCubit>(context)),
               BlocProvider.value(
                 value: BlocProvider.of<ViolationsCubit>(context),
               ),
             ],
-            child: ViolationDetailsPage(),
+            child: ViolationDetailsPage(violationId: violationId),
           ),
     );
   }
 
-  const ViolationDetailsPage({super.key});
+  final int violationId;
+  const ViolationDetailsPage({super.key, required this.violationId});
 
   @override
   State<ViolationDetailsPage> createState() => _ViolationDetailsPageState();
@@ -63,40 +64,70 @@ class ViolationDetailsPage extends StatefulWidget {
 class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
   late final ViolationDetailsCubit cubit;
   late final ViolationsCubit violationsCubit;
+  late final bool isAdmin;
+
   @override
   void initState() {
     super.initState();
     violationsCubit = BlocProvider.of<ViolationsCubit>(context);
     cubit = BlocProvider.of<ViolationDetailsCubit>(context);
+
+    final userCubit = BlocProvider.of<UserCubit>(context);
+    isAdmin = userCubit.state.userModel!.roleId == UserRole.admin.id;
+    cubit.init(context, violationId: widget.violationId);
   }
 
   @override
   Widget build(BuildContext context) {
-    final videoUrl = cubit.state.violation.videoUrl;
-    return Dialog(
-      child: SizedBox(
-        width: (videoUrl == null) ? 600.w : null,
-        child: Column(
-          children: [
-            CustomAppBar(title: AppStrings.violationDetails),
-            5.verticalSpace,
-            Expanded(
-              child: Row(
+    return BlocListener<TokenManagementCubit, TokenManagementState>(
+      listener: (context, state) {
+        if (state is Authenticated &&
+            cubit.state.status == ViolationStatus.error) {
+          cubit.init(context, violationId: widget.violationId);
+        }
+      },
+      child: BlocBuilder<ViolationDetailsCubit, ViolationDetailsState>(
+        builder: (context, state) {
+          if (state.status == ViolationStatus.loading) {
+            return LoadingDialog();
+          } else if (state.status == ViolationStatus.error) {
+            return Center(
+              child: Text(
+                AppStrings.failedFetchViolation,
+                style: AppStyles.f16w400.copyWith(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            );
+          }
+          final videoUrl = cubit.state.violation!.videoUrl;
+          return Dialog(
+            child: SizedBox(
+              width: (videoUrl == null) ? 600.w : null,
+              child: Column(
                 children: [
-                  if (videoUrl != null)
-                    Expanded(
-                      child: _VideoPlayer(
-                        url: "${ApiUrls.baseApiUrl}$videoUrl",
-                      ),
+                  CustomAppBar(title: AppStrings.violationDetails),
+                  5.verticalSpace,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        if (videoUrl != null)
+                          Expanded(
+                            child: _VideoPlayer(
+                              url: "${ApiUrls.baseApiUrl}$videoUrl",
+                            ),
+                          ),
+                        10.horizontalSpace,
+                        Expanded(child: _buildDetailsScrollView()),
+                      ],
                     ),
-                  10.horizontalSpace,
-                  Expanded(child: _buildDetailsScrollView()),
+                  ),
+                  20.verticalSpace,
                 ],
               ),
             ),
-            20.verticalSpace,
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -115,12 +146,12 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
                     _violationTypeRow(state),
                     _violationPriorityRow(state),
                     _creationDataRow(state),
-                    if (state.violation.camera != null)
+                    if (state.violation!.camera != null)
                       _violationLocationRow(state),
                     _violationStatusRow(state),
-                    if (state.violation.camera != null)
+                    if (state.violation!.camera != null)
                       _surveillanceCameraRow(state, context),
-                    if (state.violation.user != null)
+                    if (state.violation!.user != null)
                       _affiliatedSecurityAgentRow(state, context),
                   ],
                 ),
@@ -147,7 +178,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
       value:
           ViolationTypes.values
               .firstWhere(
-                (element) => element.id == state.violation.violationTypeId,
+                (element) => element.id == state.violation!.violationTypeId,
               )
               .name
               .tr(),
@@ -161,7 +192,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
       value:
           ViolationTypes.values
               .firstWhere(
-                (element) => element.id == state.violation.violationTypeId,
+                (element) => element.id == state.violation!.violationTypeId,
               )
               .priority
               .name
@@ -173,7 +204,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
   _ViolationInfoRow _creationDataRow(ViolationDetailsState state) {
     return _ViolationInfoRow(
       title: "${AppStrings.date.tr()}:",
-      value: formatDate(state.violation.createdAt),
+      value: formatDate(state.violation!.createdAt),
       asset: ScalableAsset.calender,
     );
   }
@@ -181,7 +212,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
   _ViolationInfoRow _violationLocationRow(ViolationDetailsState state) {
     return _ViolationInfoRow(
       title: "${AppStrings.location.tr()}:",
-      value: state.violation.camera!.description,
+      value: state.violation!.camera!.description,
       asset: ScalableAsset.location,
     );
   }
@@ -189,7 +220,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
   _ViolationInfoRow _violationStatusRow(ViolationDetailsState state) {
     return _ViolationInfoRow(
       title: "${AppStrings.status.tr()}:",
-      value: state.violation.status.tr(),
+      value: state.violation!.status.tr(),
       asset: ScalableAsset.statusBars,
     );
   }
@@ -200,10 +231,10 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
   ) {
     return _ViolationInfoRow(
       title: "${AppStrings.camera.tr()}:",
-      value: state.violation.camera!.name,
+      value: state.violation!.camera!.name,
       asset: ScalableAsset.surveillanceCamera,
       onValuePressed: () {
-        LiveFeedDialog.show(context, camera: state.violation.camera!);
+        LiveFeedDialog.show(context, camera: state.violation!.camera!);
       },
     );
   }
@@ -214,15 +245,16 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
   ) {
     return _ViolationInfoRow(
       title: "${AppStrings.submittedBy.tr()}:",
-      value: state.violation.user!.username,
+      value: state.violation!.user!.username,
       asset: ScalableAsset.person,
       onValuePressed: () {
+        if (isAdmin) return;
         context.pop();
         context.goNamed(
           AppRoutes.userDetails,
           queryParameters: {
             'mode': 'viewing',
-            'user_id': '${state.violation.user!.id}',
+            'user_id': '${state.violation!.user!.id}',
           },
         );
       },
@@ -249,7 +281,7 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
               ),
             ),
             Text(
-              state.violation.notes ?? AppStrings.noNotes.tr(),
+              state.violation!.notes ?? AppStrings.noNotes.tr(),
               style: AppStyles.f16w400.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
               ),
