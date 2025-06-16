@@ -63,17 +63,15 @@ class ViolationDetailsPage extends StatefulWidget {
 
 class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
   late final ViolationDetailsCubit cubit;
-  late final ViolationsCubit violationsCubit;
-  late final bool isAdmin;
+  late final UserCubit userCubit;
+
+  bool isAdmin = true;
 
   @override
   void initState() {
     super.initState();
-    violationsCubit = BlocProvider.of<ViolationsCubit>(context);
     cubit = BlocProvider.of<ViolationDetailsCubit>(context);
-
-    final userCubit = BlocProvider.of<UserCubit>(context);
-    isAdmin = userCubit.state.userModel!.roleId == UserRole.admin.id;
+    userCubit = BlocProvider.of<UserCubit>(context);
     cubit.init(context, violationId: widget.violationId);
   }
 
@@ -86,46 +84,61 @@ class _ViolationDetailsPageState extends State<ViolationDetailsPage> {
           cubit.init(context, violationId: widget.violationId);
         }
       },
-      child: BlocBuilder<ViolationDetailsCubit, ViolationDetailsState>(
-        builder: (context, state) {
-          if (state.status == ViolationStatus.loading) {
-            return LoadingDialog();
-          } else if (state.status == ViolationStatus.error) {
-            return Center(
-              child: Text(
-                AppStrings.failedFetchViolation,
-                style: AppStyles.f16w400.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-            );
+      child: BlocConsumer<UserCubit, UserState>(
+        listener: (context, state) {
+          if (state.status == UserStatus.fetchedUserDetails) {
+            setState(() {
+              isAdmin = userCubit.state.userModel!.roleId == UserRole.admin.id;
+            });
           }
-          final videoUrl = cubit.state.violation!.videoUrl;
-          return Dialog(
-            child: SizedBox(
-              width: (videoUrl == null) ? 600.w : null,
-              child: Column(
-                children: [
-                  CustomAppBar(title: AppStrings.violationDetails),
-                  5.verticalSpace,
-                  Expanded(
-                    child: Row(
-                      children: [
-                        if (videoUrl != null)
-                          Expanded(
-                            child: _VideoPlayer(
-                              url: "${ApiUrls.baseApiUrl}$videoUrl",
-                            ),
-                          ),
-                        10.horizontalSpace,
-                        Expanded(child: _buildDetailsScrollView()),
-                      ],
+        },
+        builder: (context, userState) {
+          return BlocBuilder<ViolationDetailsCubit, ViolationDetailsState>(
+            builder: (context, violationState) {
+              if (violationState.status == ViolationStatus.loading ||
+                  userState.status == UserStatus.fetchingUserDetails) {
+                return LoadingDialog();
+              } else if (violationState.status == ViolationStatus.error ||
+                  userState.status == UserStatus.fetchingError) {
+                return Dialog(
+                  child: Center(
+                    child: Text(
+                      AppStrings.failedFetchViolation,
+                      style: AppStyles.f16w400.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
                     ),
                   ),
-                  20.verticalSpace,
-                ],
-              ),
-            ),
+                );
+              }
+              final videoUrl = cubit.state.violation!.videoUrl;
+              return Dialog(
+                child: SizedBox(
+                  width: (videoUrl == null) ? 600.w : null,
+                  child: Column(
+                    children: [
+                      CustomAppBar(title: AppStrings.violationDetails),
+                      5.verticalSpace,
+                      Expanded(
+                        child: Row(
+                          children: [
+                            if (videoUrl != null)
+                              Expanded(
+                                child: _VideoPlayer(
+                                  url: "${ApiUrls.baseApiUrl}$videoUrl",
+                                ),
+                              ),
+                            10.horizontalSpace,
+                            Expanded(child: _buildDetailsScrollView()),
+                          ],
+                        ),
+                      ),
+                      20.verticalSpace,
+                    ],
+                  ),
+                ),
+              );
+            },
           );
         },
       ),

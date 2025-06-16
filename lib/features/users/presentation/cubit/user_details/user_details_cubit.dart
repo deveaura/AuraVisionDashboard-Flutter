@@ -37,7 +37,7 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
         final errorMessage = failure.resolve(context);
         emit(
           state.copyWith(
-            status: UserDetailsStatus.error,
+            status: UserDetailsStatus.errorLoading,
             errorMessage: errorMessage,
           ),
         );
@@ -61,7 +61,7 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
         } else {
           emit(
             state.copyWith(
-              status: UserDetailsStatus.error,
+              status: UserDetailsStatus.errorLoading,
               errorMessage: 'User ID is required for viewing or editing',
             ),
           );
@@ -87,7 +87,7 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
         final errorMessage = failure.resolve(context);
         emit(
           state.copyWith(
-            status: UserDetailsStatus.error,
+            status: UserDetailsStatus.errorLoading,
             errorMessage: errorMessage,
           ),
         );
@@ -138,13 +138,13 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
         final errorMessage = failure.resolve(context);
         emit(
           state.copyWith(
-            status: UserDetailsStatus.error,
+            status: UserDetailsStatus.errorSubmitting,
             errorMessage: errorMessage,
           ),
         );
       },
       (user) =>
-          emit(state.copyWith(status: UserDetailsStatus.success, user: user)),
+          emit(state.copyWith(status: UserDetailsStatus.submitted, user: user)),
     );
   }
 
@@ -178,14 +178,17 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
         final errorMessage = failure.resolve(context);
         emit(
           state.copyWith(
-            status: UserDetailsStatus.error,
+            status: UserDetailsStatus.errorSubmitting,
             errorMessage: errorMessage,
           ),
         );
       },
       (updatedUser) {
         emit(
-          state.copyWith(status: UserDetailsStatus.success, user: updatedUser),
+          state.copyWith(
+            status: UserDetailsStatus.submitted,
+            user: updatedUser,
+          ),
         );
       },
     );
@@ -206,7 +209,7 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
         final errorMessage = failure.resolve(context);
         emit(
           state.copyWith(
-            status: UserDetailsStatus.error,
+            status: UserDetailsStatus.errorSubmitting,
             errorMessage: errorMessage,
           ),
         );
@@ -216,7 +219,10 @@ class UserDetailsCubit extends Cubit<UserDetailsState> {
           profile: state.user!.profile!.copyWith(image: ImageModel(url: url)),
         );
         emit(
-          state.copyWith(status: UserDetailsStatus.success, user: updatedUser),
+          state.copyWith(
+            status: UserDetailsStatus.submitted,
+            user: updatedUser,
+          ),
         );
       },
     );

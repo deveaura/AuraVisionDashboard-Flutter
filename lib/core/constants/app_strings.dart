@@ -45,6 +45,8 @@ class AppStrings {
   static const universityIdNumber = "University ID";
   static const noStudentsAddedYet = "No students added";
   static const failedFetchViolation = "Failed to fetch violation details";
+  static const view = "view";
+  static const visitTheDashboard = "Visit the dashboard for full details";
 
   // Violations
   static const noViolationsFound = "No violations found";

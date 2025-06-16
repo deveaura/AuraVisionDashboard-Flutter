@@ -70,7 +70,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
     return BlocListener<TokenManagementCubit, TokenManagementState>(
       listener: (context, state) {
         if (state is Authenticated &&
-            _cubit.state.status == UserDetailsStatus.error) {
+            _cubit.state.status == UserDetailsStatus.errorLoading) {
           _cubit.init(context, userId: widget.userId);
         }
       },
@@ -113,7 +113,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
         body: SafeArea(
           child: BlocConsumer<UserDetailsCubit, UserDetailsState>(
             listener: (context, state) {
-              if (state.status == UserDetailsStatus.success) {
+              if (state.status == UserDetailsStatus.submitted) {
                 AppToast.show(
                   context: context,
                   type: AppToastType.success,
@@ -125,7 +125,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
                   _usersCubit.applyUserAddition(state.user!);
                 }
                 context.goNamed(AppRoutes.home);
-              } else if (state.status == UserDetailsStatus.error &&
+              } else if (state.status == UserDetailsStatus.errorSubmitting &&
                   state.errorMessage != null &&
                   state.errorMessage!.isNotEmpty) {
                 AppToast.show(
@@ -139,8 +139,7 @@ class _UserDetailsPageState extends State<UserDetailsPage> {
             builder: (context, state) {
               if (state.status == UserDetailsStatus.loading) {
                 return const LoadingDialog();
-              }
-              if (state.status == UserDetailsStatus.error) {
+              } else if (state.status == UserDetailsStatus.errorLoading) {
                 return Center(
                   child:
                       Text(state.errorMessage ?? AppStrings.errorOccurred).tr(),

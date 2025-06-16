@@ -2,7 +2,15 @@ part of 'user_details_cubit.dart';
 
 enum UserDetailsMode { viewing, adding, editing }
 
-enum UserDetailsStatus { initial, loading, loaded, submitting, success, error }
+enum UserDetailsStatus {
+  initial,
+  loading,
+  loaded,
+  errorLoading,
+  submitting,
+  submitted,
+  errorSubmitting,
+}
 
 class UserDetailsState extends Equatable {
   final UserDetailsMode mode;

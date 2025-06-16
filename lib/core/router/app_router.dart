@@ -140,15 +140,29 @@ class AppRouter {
                   return '/';
                 },
               ),
-              // TODO: work on this route
               GoRoute(
                 name: AppRoutes.violationDetails,
-                path: AppRoutes.violationDetails,
-                pageBuilder:
-                    (context, state) => DialogPage<void>(
-                      name: AppRoutes.violationDetails,
-                      builder: (_) => ViolationDetailsPage(violationId: 9),
-                    ),
+                path: '${AppRoutes.violationDetails}/:violationId',
+                pageBuilder: (context, state) {
+                  final id = int.parse(state.pathParameters['violationId']!);
+                  return DialogPage<void>(
+                    name: AppRoutes.violationDetails,
+                    builder:
+                        (context) => BlocProvider(
+                          create: (context) => ViolationDetailsCubit(),
+                          child: ViolationDetailsPage(violationId: id),
+                        ),
+                  );
+                },
+                redirect: (BuildContext context, GoRouterState state) {
+                  final idStr = state.pathParameters['violationId'];
+                  // if it's null or can’t be parsed into an int, kick back to home
+                  if (idStr == null || int.tryParse(idStr) == null) {
+                    return '/';
+                  }
+                  // otherwise, let the route build normally
+                  return null;
+                },
               ),
             ],
           ),

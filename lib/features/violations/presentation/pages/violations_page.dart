@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:web/web.dart' as web;
 
@@ -14,6 +15,7 @@ import '../../../../../../core/constants/app_strings.dart';
 import '../../../../../../core/theme/app_styles.dart';
 import '../../../../../../shared/presentation/widgets/app_toast.dart';
 import '../../../../../../shared/presentation/widgets/loading_dialog.dart';
+import '../../../../core/constants/app_routes.dart';
 import '../../../../core/utilities/globals.dart';
 import '../../../campus_areas/data/models/campus_area_model.dart';
 import '../../../token_management/token_management.dart';
@@ -21,7 +23,6 @@ import '../../data/enums/time_filter_types_enum.dart';
 import '../../data/enums/violation_status_enum.dart';
 import '../../data/enums/violation_types_enum.dart';
 import '../cubit/violations/violations_cubit.dart';
-import 'violation_details_page.dart';
 
 class ViolationsPage extends StatefulWidget {
   const ViolationsPage({super.key});
@@ -443,9 +444,9 @@ class _ViolationsPageState extends State<ViolationsPage> {
                   IconButton(
                     icon: Icon(Icons.visibility),
                     onPressed:
-                        () => ViolationDetailsPage.show(
-                          context,
-                          violationId: violation.id,
+                        () => context.goNamed(
+                          AppRoutes.violationDetails,
+                          pathParameters: {"violationId": "${violation.id}"},
                         ),
                   ),
                 ),
@@ -478,8 +479,10 @@ class _ViolationsPageState extends State<ViolationsPage> {
     sheet.getRangeByName('E1').setText(AppStrings.createdAt.tr());
     sheet.getRangeByName('F1').setText(AppStrings.campusArea.tr());
     sheet.getRangeByName('G1').setText(AppStrings.studentsInvolved.tr());
+    sheet.getRangeByName('H1').setText(AppStrings.studentsInvolved.tr());
+    sheet.getRangeByName('I1').setText(AppStrings.studentsInvolved.tr());
 
-    sheet.getRangeByName('A1:G1').cellStyle.bold = true;
+    sheet.getRangeByName('A1:I1').cellStyle.bold = true;
 
     // Data
     for (var i = 0; i < violations.length; i++) {
@@ -499,9 +502,19 @@ class _ViolationsPageState extends State<ViolationsPage> {
       sheet
           .getRangeByIndex(i + 2, 7)
           .setText(violation.studentsInfo.toString());
+      sheet
+          .getRangeByIndex(i + 2, 8)
+          .setText(violation.studentsInfo.toString());
+      sheet.hyperlinks.add(
+          sheet.getRangeByIndex(i + 2, 9),
+          xlsio.HyperlinkType.url,
+          "${_getCurrentOrigin()}/#/${AppRoutes.violationDetails}/${violation.id}",
+        )
+        ..textToDisplay = AppStrings.view
+        ..screenTip = AppStrings.visitTheDashboard;
     }
 
-    sheet.getRangeByName('A1:G${violations.length + 1}').autoFitColumns();
+    sheet.getRangeByName('A1:I${violations.length + 1}').autoFitColumns();
 
     // Save and download for web
     final bytes = workbook.saveAsStream();
@@ -523,5 +536,14 @@ class _ViolationsPageState extends State<ViolationsPage> {
       )
       ..click();
     web.URL.revokeObjectURL(url);
+  }
+
+  String _getCurrentOrigin() {
+    if (!kIsWeb) {
+      throw UnsupportedError('getCurrentOrigin() only works on Flutter Web');
+    }
+    // returns the full origin e.g. "http://localhost:12345"
+    // or "https://your-project.web.app"
+    return web.window.location.origin;
   }
 }
